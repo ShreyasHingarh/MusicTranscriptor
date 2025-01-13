@@ -1,32 +1,48 @@
-﻿using Microsoft.Xna.Framework;
+﻿using FourierTransform;
+
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+
+using SharpDX.Multimedia;
+
+using System;
+using System.IO;
+using System.Reflection.Metadata;
 
 namespace NotationLevelAMT
 {
     public class Game1 : Game
     {
-        private GraphicsDeviceManager _graphics;
-        private SpriteBatch _spriteBatch;
-
+        private GraphicsDeviceManager graphics;
+        private SpriteBatch spriteBatch;
+        STFT stft;
+        bool hasRun = false;
         public Game1()
         {
-            _graphics = new GraphicsDeviceManager(this);
+            graphics = new GraphicsDeviceManager(this);
             Content.RootDirectory = "Content";
+
             IsMouseVisible = true;
         }
-
+        
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
-
+            graphics.PreferredBackBufferWidth = 1500;
+            graphics.PreferredBackBufferHeight = 1000;
+            graphics.ApplyChanges();
             base.Initialize();
         }
 
         protected override void LoadContent()
         {
-            _spriteBatch = new SpriteBatch(GraphicsDevice);
-
+            spriteBatch = new SpriteBatch(GraphicsDevice);
+            
+            
+            stft = new STFT("..\\MaryHadALamb.wav", 2048, GraphicsDevice, 1024, STFT.HannWindow); //2048, 1024
+            stft.RunAudio();
             // TODO: use this.Content to load your game content here
         }
 
@@ -42,10 +58,16 @@ namespace NotationLevelAMT
 
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Color.CornflowerBlue);
-
-            // TODO: Add your drawing code here
-
+            spriteBatch.Begin();
+            if (!hasRun)
+            {
+                GraphicsDevice.Clear(Color.White);
+                
+                stft.DrawSpectrogram(spriteBatch, Content.Load<SpriteFont>("File"), 30, 30);
+                // TODO: Add your drawing code here
+                hasRun = true;
+            }
+            spriteBatch.End();
             base.Draw(gameTime);
         }
     }

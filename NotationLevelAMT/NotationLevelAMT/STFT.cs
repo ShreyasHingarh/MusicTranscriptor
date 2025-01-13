@@ -1,0 +1,212 @@
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
+using Microsoft.Xna.Framework.Graphics;
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Numerics;
+using System.Text;
+using System.Threading.Tasks;
+using MathNet.Numerics.IntegralTransforms;
+using MathNet.Numerics;
+namespace FourierTransform
+{
+
+    internal class STFT
+    {
+        private DynamicSoundEffectInstance dynamicSound;
+        private Stream audioStream;
+        private BinaryReader reader;
+        private byte[] buffer;
+        private int bufferSize; //other words: frame size i hope lol
+        private int hopsize;
+        private double[] windowingFunction;
+        public List<double[]> savedMagnitudeArrays;
+        Texture2D texture;
+        Grid grid;
+
+        public STFT(string filePath, int windowSize, GraphicsDevice device, int overlapSize, Func<int, int, double> WindowFunction)
+        {
+            savedMagnitudeArrays = new List<double[]>();
+            grid = new Grid(513, 863, device); //1724,1025
+            //257,324
+            //513,863
+            audioStream = TitleContainer.OpenStream(filePath);
+            reader = new BinaryReader(audioStream);
+
+            bufferSize = windowSize;
+            hopsize = bufferSize - overlapSize;
+
+            buffer = new byte[bufferSize];
+
+            windowingFunction = new double[bufferSize];
+            for (int i = 0; i < bufferSize; i++)
+            {
+                windowingFunction[i] = WindowFunction(i,bufferSize);
+            }
+            
+            reader.ReadBytes(22);
+            AudioChannels channel = (AudioChannels)reader.ReadInt16();
+            int sampleRate = reader.ReadInt32();
+            dynamicSound = new DynamicSoundEffectInstance(sampleRate, channel);
+            dynamicSound.BufferNeeded += DynamicSound_BufferNeeded;
+
+            texture = new Texture2D(device, 1, 1);
+            
+        }
+        public static double HannWindow(int i, int bufferSize) => 0.5 * (1 - Math.Cos(2 * Math.PI * i / (bufferSize - 1)));
+        public static double HammWindow(int i, int bufferSize) => 0.54 - 0.46 * Math.Cos(2 * Math.PI * i / (bufferSize - 1));
+
+        //The DynamicSound_BufferNeeded function is responsible for performing the STFT
+        private void DynamicSound_BufferNeeded(object sender, EventArgs e)
+        {
+            int bytesRead = reader.Read(buffer, 0, bufferSize);
+            while (bytesRead > 0)
+            {
+                //apply window function to the buffer
+                //and save as a complex version of windowsegment
+                Complex[] complexed = new Complex[bufferSize];
+                for (int i = 0; i < bufferSize; i++)
+                {
+                    complexed[i] = new Complex(windowingFunction[i] * buffer[i], 0);
+                }
+                ;
+                //Perform FFT
+                complexed = FFT(complexed);
+                ;
+                //calculate magnitude spectrum, save it 
+                double[] MagnitudeSpectrum = new double[bufferSize / 2 + 1];
+                for (int i = 0; i < MagnitudeSpectrum.Length; i++)
+                {
+                    MagnitudeSpectrum[i] = complexed[i].Magnitude;
+                }
+                savedMagnitudeArrays.Add(MagnitudeSpectrum);
+
+                //shift audiostream position
+                if (audioStream.Position - bufferSize + hopsize < audioStream.Length && audioStream.Position < audioStream.Length)
+                {
+                    audioStream.Position = audioStream.Position - bufferSize + hopsize;
+                }
+                else
+                {
+                    break;
+                }
+                bytesRead = reader.Read(buffer, 0, bufferSize);
+            }
+            ;
+            ProcessSpectrogram();
+        }
+        private Complex[] FFT(Complex[] input)
+        {
+            int n = input.Length;
+            if (n <= 1) return input;
+            if ((n & (n - 1)) != 0) throw new Exception("u actual goofy");
+
+            Complex[] even = new Complex[n / 2];
+            for(int i = 0;i < n/2;i++)
+            {
+                even[i] = input[i*2];
+            }
+            Complex[] newEven = FFT(even);
+
+            Complex[] odd = new Complex[n / 2];
+            for (int i = 0; i < n / 2; i++)
+            {
+                odd[i] = input[i * 2 + 1];
+            }
+            Complex[] newOdd = FFT(odd);
+
+            Complex[] result = new Complex[n];
+            for (int i = 0;i < n/2;i++)
+            {
+                Complex thing = Complex.Exp(-2 * Math.PI * Complex.ImaginaryOne * i / n) * newOdd[i];
+                result[i] = newEven[i] + thing;
+                result[i + n / 2] = newEven[i] - thing;
+            }
+            return result;
+        }
+        public void RunAudio()
+        {
+            dynamicSound.Play();            
+        }
+        public double Normalize(double min, double max, double value)
+        {
+            return 2 * ((value - min) / (max - min)) - 1;
+        }
+        public void ProcessSpectrogram()
+        {
+
+            double max = double.MinValue;
+            double min = double.MaxValue;
+
+            foreach(var item in savedMagnitudeArrays)
+            {
+                foreach(var val in item)
+                {
+                    if(val > max)
+                    {
+                        max = val;
+                    }
+                    else if(val < min)
+                    {
+                        min = val;
+                    }
+                }
+            }
+            ;
+
+            //avg every 2 by 2 square, 
+            int xPos = 0;
+            int yPos = 0;
+            for(int i = 0;i < savedMagnitudeArrays.Count;i += 2)
+            {
+                for(int j = 0;j < savedMagnitudeArrays[i].Length;j += 2)
+                {
+                    double avg = 0;
+                    if (i == savedMagnitudeArrays.Count - 1)
+                    {
+                        avg = savedMagnitudeArrays[i][j];
+                    }
+                    else if (j == savedMagnitudeArrays[i].Length - 1)
+                    {
+                        avg = (savedMagnitudeArrays[i][j] + savedMagnitudeArrays[i + 1][j]) / 2;
+                    }
+                    else
+                    {
+                        avg = (savedMagnitudeArrays[i][j] + savedMagnitudeArrays[i + 1][j] + savedMagnitudeArrays[i][j + 1] + savedMagnitudeArrays[i + 1][j + 1]) / 4;
+                    }
+                    double normalizedValue = Normalize(min, max, avg);
+                    grid.ColorsForTexture[yPos][xPos] = ChooseColor(normalizedValue);
+                    xPos++;
+                }
+                xPos = 0;
+                yPos++;
+            }
+        }
+
+        int num = 0;
+        int a = 0;
+        private Color ChooseColor(double normalizedValue)
+        {
+            float otherVal = (float)(128 * normalizedValue + 127);
+            if ((int)otherVal == 0)
+            {
+                num++;
+            }
+            a++;
+            //Console.WriteLine(otherVal);
+            return new Color((int)otherVal * 2, (int)otherVal * 2, 20);
+        }
+
+        public void DrawSpectrogram(SpriteBatch spritebatch,SpriteFont font, int startX, int startY)
+        {
+            //spritebatch.DrawString(font, "Time", new Microsoft.Xna.Framework.Vector2(900, 900), Color.Black);
+            //spritebatch.DrawString(font, "Frequency", new Microsoft.Xna.Framework.Vector2(450, 450), Color.Black, 90, Microsoft.Xna.Framework.Vector2.Zero, 1, SpriteEffects.None, 0);
+            Console.WriteLine(num);
+            Console.WriteLine(a);
+            grid.Draw(spritebatch, startX, startY);
+        }
+    }
+}
