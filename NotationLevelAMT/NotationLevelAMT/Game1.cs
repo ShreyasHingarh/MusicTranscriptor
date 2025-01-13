@@ -19,6 +19,14 @@ namespace NotationLevelAMT
         private SpriteBatch spriteBatch;
         STFT stft;
         bool hasRun = false;
+        private SpriteFont font;
+        Vector2 point = new Vector2();
+        /*
+         *30, 139
+        30, 177
+        352, 176
+        352, 128
+        */
         public Game1()
         {
             graphics = new GraphicsDeviceManager(this);
@@ -30,8 +38,8 @@ namespace NotationLevelAMT
         protected override void Initialize()
         {
             // TODO: Add your initialization logic here
-            graphics.PreferredBackBufferWidth = 1500;
-            graphics.PreferredBackBufferHeight = 1000;
+            graphics.PreferredBackBufferWidth = 1800;
+            graphics.PreferredBackBufferHeight = 900;
             graphics.ApplyChanges();
             base.Initialize();
         }
@@ -39,9 +47,11 @@ namespace NotationLevelAMT
         protected override void LoadContent()
         {
             spriteBatch = new SpriteBatch(GraphicsDevice);
-            
-            
-            stft = new STFT("..\\MaryHadALamb.wav", 2048, GraphicsDevice, 1024, STFT.HannWindow); //2048, 1024
+
+            font = Content.Load<SpriteFont>("File");
+            //stft = new STFT("..\\Trimmed.wav", 1024, GraphicsDevice, 512, STFT.HannWindow);
+            stft = new STFT("..\\MaryHadALamb.wav", 2048, GraphicsDevice, 1024, STFT.HannWindow); 
+
             stft.RunAudio();
             // TODO: use this.Content to load your game content here
         }
@@ -50,7 +60,12 @@ namespace NotationLevelAMT
         {
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
-
+            if (hasRun && Mouse.GetState().LeftButton == ButtonState.Pressed)
+            {
+                point.X = Mouse.GetState().X;
+                point.Y = Mouse.GetState().Y;
+                Console.WriteLine($"{point.X}, {point.Y}");
+            }
             // TODO: Add your update logic here
 
             base.Update(gameTime);
@@ -63,7 +78,7 @@ namespace NotationLevelAMT
             {
                 GraphicsDevice.Clear(Color.White);
                 
-                stft.DrawSpectrogram(spriteBatch, Content.Load<SpriteFont>("File"), 30, 30);
+                stft.DrawSpectrogram(spriteBatch, font, 10, 10,new Rectangle(0,0,1000,1000));
                 // TODO: Add your drawing code here
                 hasRun = true;
             }

@@ -30,9 +30,8 @@ namespace FourierTransform
         public STFT(string filePath, int windowSize, GraphicsDevice device, int overlapSize, Func<int, int, double> WindowFunction)
         {
             savedMagnitudeArrays = new List<double[]>();
-            grid = new Grid(513, 863, device); //1724,1025
-            //257,324
-            //513,863
+            //grid = new Grid(257, 324, device,2); //1724,1025
+            grid = new Grid(513, 863, device, 1);
             audioStream = TitleContainer.OpenStream(filePath);
             reader = new BinaryReader(audioStream);
 
@@ -188,25 +187,27 @@ namespace FourierTransform
 
         int num = 0;
         int a = 0;
+        double Multiplier = 5;
         private Color ChooseColor(double normalizedValue)
         {
             float otherVal = (float)(128 * normalizedValue + 127);
+            
             if ((int)otherVal == 0)
             {
                 num++;
             }
             a++;
             //Console.WriteLine(otherVal);
-            return new Color((int)otherVal * 2, (int)otherVal * 2, 20);
+            return new Color((int)(otherVal * Multiplier), (int)(otherVal * Multiplier), 20);
         }
 
-        public void DrawSpectrogram(SpriteBatch spritebatch,SpriteFont font, int startX, int startY)
+        public void DrawSpectrogram(SpriteBatch spritebatch,SpriteFont font, int startX, int startY,Rectangle rect)
         {
             //spritebatch.DrawString(font, "Time", new Microsoft.Xna.Framework.Vector2(900, 900), Color.Black);
             //spritebatch.DrawString(font, "Frequency", new Microsoft.Xna.Framework.Vector2(450, 450), Color.Black, 90, Microsoft.Xna.Framework.Vector2.Zero, 1, SpriteEffects.None, 0);
             Console.WriteLine(num);
             Console.WriteLine(a);
-            grid.Draw(spritebatch, startX, startY);
+            grid.Draw(spritebatch, startX, startY,rect);
         }
     }
 }

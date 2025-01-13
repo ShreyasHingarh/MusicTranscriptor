@@ -15,8 +15,10 @@ namespace FourierTransform
     {
         public Texture2D[][] Textures;
         public Color[][] ColorsForTexture;
-        public Grid(int width, int height, GraphicsDevice graphicsDevice)
+        public int PixelSize;
+        public Grid(int width, int height, GraphicsDevice graphicsDevice, int size)
         {
+            PixelSize = size;
             Textures = new Texture2D[height][];
             ColorsForTexture = new Color[height][];
             for (int i = 0; i < height;i++)
@@ -25,26 +27,40 @@ namespace FourierTransform
                 ColorsForTexture[i] = new Color[width];
                 for (int j = 0;j < width; j++)
                 {
-                    Textures[i][j] = new Texture2D(graphicsDevice, 1, 1);
+                   Textures[i][j] = new Texture2D(graphicsDevice, PixelSize, PixelSize);
                 }
             } 
         }
-        public void Draw(SpriteBatch sprite, int startX, int startY)
+        public void Draw(SpriteBatch sprite, int startX, int startY, Rectangle boundry)
         {
             int xPos = startX;
             int yPos = startY;
+            int count = 0;
             for (int i = 0; i < Textures.Length; i++)
             {
                 for (int j = 0; j < Textures[i].Length; j++)
                 {
+                    if (yPos / PixelSize < boundry.Y || yPos / PixelSize > boundry.Y + boundry.Height)
+                    {
+                        yPos += PixelSize;
+                        continue;
+                    }
                     //Console.WriteLine(ColorsForTexture[i][j]);
-                    Textures[i][j].SetData(new Color[] { ColorsForTexture[i][j] });//, ColorsForTexture[i][j], ColorsForTexture[i][j], ColorsForTexture[i][j] });
+                    Color[] arry = new Color[PixelSize * PixelSize];
+                    for(int k = 0; k < arry.Length; k++)
+                    {
+                        arry[k] = ColorsForTexture[i][j];
+                    }
+                    Textures[i][j].SetData(arry);
+                    
                     sprite.Draw(Textures[i][j], new Vector2(xPos, yPos), Color.White);
-                    xPos += 1;
+                    yPos += PixelSize;
+                    count++;
                 }
-                xPos = startX;
-                yPos += 1;
+                xPos += PixelSize;
+                yPos = startY;
             }
+            ;
         }
     }
 }
