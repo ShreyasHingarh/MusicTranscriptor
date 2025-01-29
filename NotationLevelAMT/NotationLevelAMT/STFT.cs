@@ -30,8 +30,9 @@ namespace FourierTransform
         public STFT(string filePath, int windowSize, GraphicsDevice device, int overlapSize, Func<int, int, double> WindowFunction)
         {
             savedMagnitudeArrays = new List<double[]>();
-            //grid = new Grid(257, 324, device,2); //1724,1025
-            grid = new Grid(513, 863, device, 1);
+            grid = new Grid(513,1576,device,1); //1724,1025
+            //grid = new Grid(257 * 2, 512 * 2, device,1); //1724,1025
+            //grid = new Grid(513 * 2, 863 * 2, device, 1);
             audioStream = TitleContainer.OpenStream(filePath);
             reader = new BinaryReader(audioStream);
 
@@ -94,7 +95,8 @@ namespace FourierTransform
                 }
                 bytesRead = reader.Read(buffer, 0, bufferSize);
             }
-            ;
+            GC.Collect();
+              ;
             ProcessSpectrogram();
         }
         private Complex[] FFT(Complex[] input)
@@ -116,7 +118,7 @@ namespace FourierTransform
                 odd[i] = input[i * 2 + 1];
             }
             Complex[] newOdd = FFT(odd);
-
+            
             Complex[] result = new Complex[n];
             for (int i = 0;i < n/2;i++)
             {
@@ -136,7 +138,6 @@ namespace FourierTransform
         }
         public void ProcessSpectrogram()
         {
-
             double max = double.MinValue;
             double min = double.MaxValue;
 
@@ -154,16 +155,17 @@ namespace FourierTransform
                     }
                 }
             }
-            ;
-
-            //avg every 2 by 2 square, 
+            
             int xPos = 0;
             int yPos = 0;
-            for(int i = 0;i < savedMagnitudeArrays.Count;i += 2)
+            int incre = 1;
+            for(int i = 0;i < savedMagnitudeArrays.Count;i += incre)
             {
-                for(int j = 0;j < savedMagnitudeArrays[i].Length;j += 2)
+                for(int j = 0;j < savedMagnitudeArrays[i].Length;j += incre)
                 {
                     double avg = 0;
+                    /*
+                     * //avg every 2 by 2 square, 
                     if (i == savedMagnitudeArrays.Count - 1)
                     {
                         avg = savedMagnitudeArrays[i][j];
@@ -176,8 +178,18 @@ namespace FourierTransform
                     {
                         avg = (savedMagnitudeArrays[i][j] + savedMagnitudeArrays[i + 1][j] + savedMagnitudeArrays[i][j + 1] + savedMagnitudeArrays[i + 1][j + 1]) / 4;
                     }
+                    */
+                    avg = savedMagnitudeArrays[i][j];
                     double normalizedValue = Normalize(min, max, avg);
-                    grid.ColorsForTexture[yPos][xPos] = ChooseColor(normalizedValue);
+                    var a = ChooseColor(normalizedValue);
+                    if (a.R < 40)
+                    {
+
+                    }
+                    else
+                    {
+                        grid.ColorsForTexture[yPos][xPos] = a;
+                    }
                     xPos++;
                 }
                 xPos = 0;
@@ -187,7 +199,7 @@ namespace FourierTransform
 
         int num = 0;
         int a = 0;
-        double Multiplier = 5;
+        double Multiplier = 3.7;
         private Color ChooseColor(double normalizedValue)
         {
             float otherVal = (float)(128 * normalizedValue + 127);

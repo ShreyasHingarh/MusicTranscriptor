@@ -13,14 +13,16 @@ namespace FourierTransform
 {
     internal class Grid
     {
-        public Texture2D[][] Textures;
-        public Color[][] ColorsForTexture;
+        public Dictionary<Vector2, Texture2D> textures;
+        public Dictionary<Vector2,Color> Colors;
         public int PixelSize;
+        public int Width;
+        public int Height;
         public Grid(int width, int height, GraphicsDevice graphicsDevice, int size)
         {
             PixelSize = size;
-            Textures = new Texture2D[height][];
-            ColorsForTexture = new Color[height][];
+            textures = new Dictionary<Vector2, Texture2D>();
+            Colors = new Dictionary<Vector2, Color>();
             for (int i = 0; i < height;i++)
             {
                 Textures[i] = new Texture2D[width];

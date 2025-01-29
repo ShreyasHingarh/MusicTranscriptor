@@ -49,8 +49,8 @@ namespace NotationLevelAMT
             spriteBatch = new SpriteBatch(GraphicsDevice);
 
             font = Content.Load<SpriteFont>("File");
-            //stft = new STFT("..\\Trimmed.wav", 1024, GraphicsDevice, 512, STFT.HannWindow);
-            stft = new STFT("..\\MaryHadALamb.wav", 2048, GraphicsDevice, 1024, STFT.HannWindow); 
+            stft = new STFT("..\\Trimmed.wav", 1024, GraphicsDevice,814, STFT.HannWindow);
+            //stft = new STFT("..\\MaryHadALamb.wav", 2048, GraphicsDevice, 1024, STFT.HannWindow); 
 
             stft.RunAudio();
             // TODO: use this.Content to load your game content here
@@ -76,7 +76,7 @@ namespace NotationLevelAMT
             spriteBatch.Begin();
             if (!hasRun)
             {
-                GraphicsDevice.Clear(Color.White);
+                GraphicsDevice.Clear(Color.Black);
                 
                 stft.DrawSpectrogram(spriteBatch, font, 10, 10,new Rectangle(0,0,1000,1000));
                 // TODO: Add your drawing code here
