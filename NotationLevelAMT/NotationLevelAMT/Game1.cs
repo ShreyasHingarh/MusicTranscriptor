@@ -52,7 +52,9 @@ namespace NotationLevelAMT
             stft = new STFT("..\\Trimmed.wav", 1024, GraphicsDevice,814, STFT.HannWindow);
             //stft = new STFT("..\\MaryHadALamb.wav", 2048, GraphicsDevice, 1024, STFT.HannWindow); 
 
+            
             stft.RunAudio();
+           
             // TODO: use this.Content to load your game content here
         }
 
@@ -60,12 +62,17 @@ namespace NotationLevelAMT
         {
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();
-            if (hasRun && Mouse.GetState().LeftButton == ButtonState.Pressed)
+            if (Keyboard.GetState().IsKeyDown(Keys.S) && !hasRun)
             {
-                point.X = Mouse.GetState().X;
-                point.Y = Mouse.GetState().Y;
-                Console.WriteLine($"{point.X}, {point.Y}");
+                hasRun = true;
+                stft.ProcessSpectrogram(GraphicsDevice, 40);
             }
+            //if (hasRun && Mouse.GetState().LeftButton == ButtonState.Pressed)
+            //{
+            //    point.X = Mouse.GetState().X;
+            //    point.Y = Mouse.GetState().Y;
+            //    Console.WriteLine($"{point.X}, {point.Y}");
+            //}
             // TODO: Add your update logic here
 
             base.Update(gameTime);
@@ -74,14 +81,12 @@ namespace NotationLevelAMT
         protected override void Draw(GameTime gameTime)
         {
             spriteBatch.Begin();
-            if (!hasRun)
-            {
+            
                 GraphicsDevice.Clear(Color.Black);
                 
                 stft.DrawSpectrogram(spriteBatch, font, 10, 10,new Rectangle(0,0,1000,1000));
                 // TODO: Add your drawing code here
-                hasRun = true;
-            }
+             
             spriteBatch.End();
             base.Draw(gameTime);
         }
