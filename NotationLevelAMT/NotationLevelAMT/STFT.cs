@@ -23,9 +23,11 @@ namespace FourierTransform
         private int bufferSize; //other words: frame size i hope lol
         private int hopsize;
         private double[] windowingFunction;
+        private int sampleRate;
         public List<double[]> savedMagnitudeArrays;
         Texture2D texture;
         Grid grid;
+
 
         public STFT(string filePath, int windowSize, GraphicsDevice device, int overlapSize, Func<int, int, double> WindowFunction)
         {
@@ -49,7 +51,7 @@ namespace FourierTransform
             
             reader.ReadBytes(22);
             AudioChannels channel = (AudioChannels)reader.ReadInt16();
-            int sampleRate = reader.ReadInt32();
+            sampleRate =  reader.ReadInt32();
             dynamicSound = new DynamicSoundEffectInstance(sampleRate, channel);
             dynamicSound.BufferNeeded += DynamicSound_BufferNeeded;
 
@@ -158,16 +160,21 @@ namespace FourierTransform
                     }
                 }
             }
+            min = Math.Log10(min + 1);
+            max = Math.Log10(max + 1);
             
             int xPos = 10;
             int yPos = 10;
             int count = 0;
             int incre = 1;
-            for(int i = 0;i < savedMagnitudeArrays.Count;i += incre)
+            double minFreq = 20;  // Lower bound of human hearing
+            double maxFreq =  / 2;  // Nyquist limit
+            int numBins = savedMagnitudeArrays[i].Length;
+            for (int i = 0;i < savedMagnitudeArrays.Count;i += incre)
             {
                 for(int j = 0;j < savedMagnitudeArrays[i].Length / 2 + 1;j += incre)
                 {
-                    double avg = 0;
+                    double avg = Math.Log10(savedMagnitudeArrays[i][j] + 1);
                     /*
                      * //avg every 2 by 2 square, 
                     if (i == savedMagnitudeArrays.Count - 1)
@@ -183,7 +190,6 @@ namespace FourierTransform
                         avg = (savedMagnitudeArrays[i][j] + savedMagnitudeArrays[i + 1][j] + savedMagnitudeArrays[i][j + 1] + savedMagnitudeArrays[i + 1][j + 1]) / 4;
                     }
                     */
-                    avg = savedMagnitudeArrays[i][j];
                     double normalizedValue = Normalize(min, max, avg);
                     var a = ChooseColor(normalizedValue);
                     if (a.R > Bound)
@@ -212,15 +218,20 @@ namespace FourierTransform
         double Multiplier = 3.7;
         private Color ChooseColor(double normalizedValue)
         {
-            float otherVal = (float)(128 * normalizedValue + 127);
-            
-            if ((int)otherVal == 0)
-            {
-                num++;
-            }
-            a++;
+            float otherVal = (float)(Math.Pow(normalizedValue, 2.2) * 255); //(float)(Math.Log10(normalizedValue + 1) * 255); //(float)(128 * normalizedValue + 127);
+            /*if ((int)otherVal == 0)
+            //{
+            //    num++;
+            //}
+            //a++;
             //Console.WriteLine(otherVal);
-            return new Color((int)(otherVal * Multiplier), (int)(otherVal * Multiplier), 20);
+            */
+            return new Color(
+                (int)(otherVal * Multiplier),  // Red channel
+                (int)((1 - otherVal) * 255),   // Green decreases as red increases
+                (int)(Math.Sqrt(otherVal) * 255) // Add blue for depth
+            );
+            //return new Color((int)(otherVal * Multiplier), (int)(otherVal * Multiplier), 20);
         }
 
         public void DrawSpectrogram(SpriteBatch spritebatch,SpriteFont font, int startX, int startY,Rectangle rect)
