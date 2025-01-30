@@ -167,36 +167,24 @@ namespace FourierTransform
             int yPos = 10;
             int count = 0;
             int incre = 1;
-            double minFreq = 20;  // Lower bound of human hearing
-            double maxFreq =  / 2;  // Nyquist limit
-            int numBins = savedMagnitudeArrays[i].Length;
+
             for (int i = 0;i < savedMagnitudeArrays.Count;i += incre)
             {
-                for(int j = 0;j < savedMagnitudeArrays[i].Length / 2 + 1;j += incre)
+                int numBins = savedMagnitudeArrays[i].Length / 2 + 1;
+                
+                for (int j = 0; j < savedMagnitudeArrays[i].Length / 2 + 1;j += incre)
                 {
-                    double avg = Math.Log10(savedMagnitudeArrays[i][j] + 1);
-                    /*
-                     * //avg every 2 by 2 square, 
-                    if (i == savedMagnitudeArrays.Count - 1)
-                    {
-                        avg = savedMagnitudeArrays[i][j];
-                    }
-                    else if (j == savedMagnitudeArrays[i].Length - 1)
-                    {
-                        avg = (savedMagnitudeArrays[i][j] + savedMagnitudeArrays[i + 1][j]) / 2;
-                    }
-                    else
-                    {
-                        avg = (savedMagnitudeArrays[i][j] + savedMagnitudeArrays[i + 1][j] + savedMagnitudeArrays[i][j + 1] + savedMagnitudeArrays[i + 1][j + 1]) / 4;
-                    }
-                    */
+                    double avg = Math.Log10(savedMagnitudeArrays[i][j] + 1); 
                     double normalizedValue = Normalize(min, max, avg);
                     var a = ChooseColor(normalizedValue);
+                    int size =  (int)Math.Pow(1.075, -470 + j) + 1; //(int)(1 + Math.Log10(j * Multiplier + 1));
                     if (a.R > Bound)
                     {
+                        int yMapped = (int)((Math.Log10(j + 1) / Math.Log10(numBins)) * savedMagnitudeArrays[i].Length);
+                        //if (grid.textures.ContainsKey((xPos, yMapped))) continue;
                         count++;
-                        Texture2D texture = new Texture2D(graphicsDevice, 1, 1);
-                        Color[] array = new Color[incre * incre];
+                        Texture2D texture = new Texture2D(graphicsDevice, 1, size);
+                        Color[] array = new Color[size * 1];
                         for(int colorIndex = 0; colorIndex < array.Length; colorIndex++)
                         {
                             array[colorIndex] = a;
@@ -204,13 +192,14 @@ namespace FourierTransform
                         texture.SetData(array);
                         grid.textures.Add((xPos, yPos), texture);
                         grid.Positions.Add((xPos, yPos), new Microsoft.Xna.Framework.Vector2(yPos, xPos));
+                        Console.WriteLine(size);
+                        Console.WriteLine(j);
                     }
-                    xPos++;
+                    xPos += size;
                 }
                 xPos = 10;
                 yPos++;
             }
-            Console.WriteLine(count);
         }
 
         int num = 0;
@@ -218,7 +207,7 @@ namespace FourierTransform
         double Multiplier = 3.7;
         private Color ChooseColor(double normalizedValue)
         {
-            float otherVal = (float)(Math.Pow(normalizedValue, 2.2) * 255); //(float)(Math.Log10(normalizedValue + 1) * 255); //(float)(128 * normalizedValue + 127);
+            float otherVal = (float)(Math.Pow(normalizedValue, 1.65) * 255); //(float)(Math.Log10(normalizedValue + 1) * 255); //(float)(128 * normalizedValue + 127);
             /*if ((int)otherVal == 0)
             //{
             //    num++;
@@ -238,8 +227,6 @@ namespace FourierTransform
         {
             //spritebatch.DrawString(font, "Time", new Microsoft.Xna.Framework.Vector2(900, 900), Color.Black);
             //spritebatch.DrawString(font, "Frequency", new Microsoft.Xna.Framework.Vector2(450, 450), Color.Black, 90, Microsoft.Xna.Framework.Vector2.Zero, 1, SpriteEffects.None, 0);
-            Console.WriteLine(num);
-            Console.WriteLine(a);
             grid.Draw(spritebatch, startX, startY,rect);
         }
     }

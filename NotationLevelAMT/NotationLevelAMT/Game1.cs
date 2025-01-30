@@ -49,7 +49,7 @@ namespace NotationLevelAMT
             spriteBatch = new SpriteBatch(GraphicsDevice);
 
             font = Content.Load<SpriteFont>("File");
-            stft = new STFT("..\\Trimmed.wav", 1024, GraphicsDevice,814, STFT.HannWindow);
+            stft = new STFT("..\\Trimmed.wav", 2048, GraphicsDevice,1614, STFT.HannWindow);
             //stft = new STFT("..\\MaryHadALamb.wav", 2048, GraphicsDevice, 1024, STFT.HannWindow); 
 
             
@@ -65,7 +65,7 @@ namespace NotationLevelAMT
             if (Keyboard.GetState().IsKeyDown(Keys.S) && !hasRun)
             {
                 hasRun = true;
-                stft.ProcessSpectrogram(GraphicsDevice, 40);
+                stft.ProcessSpectrogram(GraphicsDevice, 30);
             }
             //if (hasRun && Mouse.GetState().LeftButton == ButtonState.Pressed)
             //{
