@@ -15,22 +15,37 @@ namespace FourierTransform
     {
         public Dictionary<(int, int), Texture2D> textures;
         public Dictionary<(int, int), Vector2> Positions;
+        public Dictionary<int, double> FrequencyBinToFrequency;
+        public Dictionary<int, Vector2> FrequencyBinToPosition;
         public int PixelSize;
         public Grid(GraphicsDevice graphicsDevice, int size)
         {
             PixelSize = size;
             textures = new Dictionary<(int, int), Texture2D>();
             Positions = new Dictionary<(int, int), Vector2>();
+            FrequencyBinToFrequency = new Dictionary<int, double>();
+            FrequencyBinToPosition = new Dictionary<int, Vector2>();
         }
-        public void Draw(SpriteBatch sprite, int startX, int startY, Rectangle boundry)
+        public void Draw(SpriteBatch sprite,SpriteFont font)
         {
-            int xPos = startX;
-            int yPos = startY;
+            if (Positions.Count == 0) return;
+            var a = new Vector2(1100, 0);
             int count = 0;
-            foreach(var item in textures.Keys)
+            foreach (var item in textures.Keys)
             {
                 sprite.Draw(textures[item], Positions[item], Color.White);
             }
+
+            int index = 1;
+            foreach (var item in FrequencyBinToPosition)
+            {
+                if(FrequencyBinToFrequency.ContainsKey(index))
+                {
+                    sprite.DrawString(font, $"{FrequencyBinToFrequency[index]}", FrequencyBinToPosition[index], Color.White);
+                }
+                index = index > 9 ? index += 10 : index += 1;
+            }
+            ;
         }
     }
 }

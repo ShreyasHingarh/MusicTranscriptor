@@ -28,7 +28,6 @@ namespace FourierTransform
         Texture2D texture;
         Grid grid;
 
-
         public STFT(string filePath, int windowSize, GraphicsDevice device, int overlapSize, Func<int, int, double> WindowFunction)
         {
             savedMagnitudeArrays = new List<double[]>();
@@ -171,18 +170,14 @@ namespace FourierTransform
             for (int i = 0;i < savedMagnitudeArrays.Count;i += incre)
             {
                 int numBins = savedMagnitudeArrays[i].Length / 2 + 1;
-                
-                for (int j = 0; j < savedMagnitudeArrays[i].Length / 2 + 1;j += incre)
+                for (int frequencyBin = 800; frequencyBin < savedMagnitudeArrays[i].Length / 2 + 1;frequencyBin += incre)
                 {
-                    double avg = Math.Log10(savedMagnitudeArrays[i][j] + 1); 
+                    double avg = Math.Log10(savedMagnitudeArrays[i][frequencyBin] + 1); 
                     double normalizedValue = Normalize(min, max, avg);
                     var a = ChooseColor(normalizedValue);
-                    int size =  (int)Math.Pow(1.075, -470 + j) + 1; //(int)(1 + Math.Log10(j * Multiplier + 1));
+                    int size =  (int)Math.Pow(1.035, -950 + frequencyBin) + 1; //(int)(1 + Math.Log10(j * Multiplier + 1));
                     if (a.R > Bound)
                     {
-                        int yMapped = (int)((Math.Log10(j + 1) / Math.Log10(numBins)) * savedMagnitudeArrays[i].Length);
-                        //if (grid.textures.ContainsKey((xPos, yMapped))) continue;
-                        count++;
                         Texture2D texture = new Texture2D(graphicsDevice, 1, size);
                         Color[] array = new Color[size * 1];
                         for(int colorIndex = 0; colorIndex < array.Length; colorIndex++)
@@ -192,29 +187,28 @@ namespace FourierTransform
                         texture.SetData(array);
                         grid.textures.Add((xPos, yPos), texture);
                         grid.Positions.Add((xPos, yPos), new Microsoft.Xna.Framework.Vector2(yPos, xPos));
-                        Console.WriteLine(size);
-                        Console.WriteLine(j);
+                    }
+                    int val = savedMagnitudeArrays[i].Length / 2 + 1 - frequencyBin;
+                    if (!grid.FrequencyBinToFrequency.ContainsKey(val)
+                        && (val < 10 || val % 10 == 0))
+                    {
+                        count++;
+                        grid.FrequencyBinToFrequency.Add(val, val * sampleRate / bufferSize);
+                        grid.FrequencyBinToPosition.Add(val, new Microsoft.Xna.Framework.Vector2(1170, xPos));
                     }
                     xPos += size;
                 }
                 xPos = 10;
                 yPos++;
             }
+            ;
         }
 
-        int num = 0;
-        int a = 0;
-        double Multiplier = 3.7;
+        double Multiplier = 1.7;
         private Color ChooseColor(double normalizedValue)
         {
             float otherVal = (float)(Math.Pow(normalizedValue, 1.65) * 255); //(float)(Math.Log10(normalizedValue + 1) * 255); //(float)(128 * normalizedValue + 127);
-            /*if ((int)otherVal == 0)
-            //{
-            //    num++;
-            //}
-            //a++;
-            //Console.WriteLine(otherVal);
-            */
+            
             return new Color(
                 (int)(otherVal * Multiplier),  // Red channel
                 (int)((1 - otherVal) * 255),   // Green decreases as red increases
@@ -222,12 +216,13 @@ namespace FourierTransform
             );
             //return new Color((int)(otherVal * Multiplier), (int)(otherVal * Multiplier), 20);
         }
-
-        public void DrawSpectrogram(SpriteBatch spritebatch,SpriteFont font, int startX, int startY,Rectangle rect)
+        
+        public void DrawSpectrogram(SpriteBatch spritebatch,SpriteFont font
+                , Microsoft.Xna.Framework.Vector2 Time, Microsoft.Xna.Framework.Vector2 Frequency)
         {
-            //spritebatch.DrawString(font, "Time", new Microsoft.Xna.Framework.Vector2(900, 900), Color.Black);
-            //spritebatch.DrawString(font, "Frequency", new Microsoft.Xna.Framework.Vector2(450, 450), Color.Black, 90, Microsoft.Xna.Framework.Vector2.Zero, 1, SpriteEffects.None, 0);
-            grid.Draw(spritebatch, startX, startY,rect);
+            spritebatch.DrawString(font, "Time", Time, Color.White);
+            spritebatch.DrawString(font, "Frequency", Frequency, Color.White,(float)-Math.PI/2, Microsoft.Xna.Framework.Vector2.Zero, 1, SpriteEffects.None, 0);
+            grid.Draw(spritebatch,font);
         }
     }
 }
