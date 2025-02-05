@@ -3,7 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.10.35122.118
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FourierTransform", "NotationLevelAMT\FourierTransform.csproj", "{7D22249F-3678-4514-BC76-670336151FB1}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "FourierTransform", "NotationLevelAMT\FourierTransform.csproj", "{7D22249F-3678-4514-BC76-670336151FB1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Visualizer", "Visualizer\Visualizer.csproj", "{C8585CE7-55B7-4454-AA3A-8439498BD546}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +17,10 @@ Global
 		{7D22249F-3678-4514-BC76-670336151FB1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7D22249F-3678-4514-BC76-670336151FB1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7D22249F-3678-4514-BC76-670336151FB1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C8585CE7-55B7-4454-AA3A-8439498BD546}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C8585CE7-55B7-4454-AA3A-8439498BD546}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C8585CE7-55B7-4454-AA3A-8439498BD546}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C8585CE7-55B7-4454-AA3A-8439498BD546}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
