@@ -2,6 +2,8 @@
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 
+using SharpDX.MediaFoundation;
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -12,7 +14,7 @@ using System.Threading.Tasks;
 
 using Color = Microsoft.Xna.Framework.Color;
 using Complex = System.Numerics.Complex;
-namespace FourierTransform
+namespace Visualizer
 {
 
     internal class STFT
@@ -27,16 +29,25 @@ namespace FourierTransform
         private int sampleRate;
         public List<double[]> savedMagnitudeArrays;
 
-        public double Pow = 1.035;
-        public double Offset = -950;
-        public double Multiplier = 1.7;
-        public int Bound = 60;
-        public int DisplayBound = 800;
+        private double Pow;
+        private double Offset;
+        private double Multiplier;
+        private int Bound;
+        private int DisplayBound;
+
         Texture2D texture;
         Grid grid;
 
-        public STFT(string filePath, int windowSize, GraphicsDevice device, int overlapSize, Func<int, int, double> WindowFunction)
+        public STFT(string filePath, int windowSize, GraphicsDevice device, int overlapSize, Func<int, int, double> WindowFunction
+                , double p, double off, double mult, int bound, int displayBound)
         {
+            Pow = p;
+            Offset = off;
+            Multiplier = mult;
+            Bound = bound;
+            DisplayBound = displayBound;
+
+
             savedMagnitudeArrays = new List<double[]>();
             grid = new Grid(device,1); 
             audioStream = TitleContainer.OpenStream(filePath);
@@ -58,7 +69,7 @@ namespace FourierTransform
             sampleRate =  reader.ReadInt32();
             dynamicSound = new DynamicSoundEffectInstance(sampleRate, channel);
             dynamicSound.BufferNeeded += DynamicSound_BufferNeeded;
-
+            
             texture = new Texture2D(device, 1, 1);
             
         }
@@ -68,6 +79,11 @@ namespace FourierTransform
         //The DynamicSound_BufferNeeded function is responsible for performing the STFT
         private void DynamicSound_BufferNeeded(object sender, EventArgs e)
         {
+            if (savedMagnitudeArrays.Count > 0)
+            {
+                dynamicSound.Stop();
+                return;
+            }
             int bytesRead = reader.Read(buffer, 0, bufferSize);
             while (bytesRead > 0)
             {
@@ -162,9 +178,9 @@ namespace FourierTransform
             min = Math.Log10(min + 1);
             max = Math.Log10(max + 1);
             
-            int yPos = 10;
-            int xPos = 75;
-            int count = 0;
+            int yPos = 50;
+            int xPos = 100;
+            int count = 10;
             int incre = 1;
 
             for (int i = 0;i < savedMagnitudeArrays.Count;i += incre)
@@ -190,9 +206,9 @@ namespace FourierTransform
                     }
                     int val = savedMagnitudeArrays[i].Length / 2 + 1 - frequencyBin;
                     if (!grid.FrequencyBinToFrequency.ContainsKey(val)
-                        && (val < 10 || val % 10 == 0))
+                        && (val % count == 0))
                     {
-                        count++;
+                        count += 10;
                         grid.FrequencyBinToFrequency.Add(val, val * sampleRate / bufferSize);
                         grid.FrequencyBinToPosition.Add(val, new Microsoft.Xna.Framework.Vector2(30, yPos));
                     }

@@ -48,7 +48,7 @@
             // ValueOne
             // 
             ValueOne.AutoSize = true;
-            ValueOne.Location = new Point(44, 14);
+            ValueOne.Location = new Point(29, 14);
             ValueOne.Name = "ValueOne";
             ValueOne.Size = new Size(50, 20);
             ValueOne.TabIndex = 1;
@@ -57,7 +57,7 @@
             // ValueTwo
             // 
             ValueTwo.AutoSize = true;
-            ValueTwo.Location = new Point(44, 52);
+            ValueTwo.Location = new Point(29, 52);
             ValueTwo.Name = "ValueTwo";
             ValueTwo.Size = new Size(50, 20);
             ValueTwo.TabIndex = 2;
@@ -65,17 +65,19 @@
             // 
             // ValueOneBox
             // 
-            ValueOneBox.Location = new Point(125, 11);
+            ValueOneBox.Location = new Point(154, 11);
             ValueOneBox.Name = "ValueOneBox";
             ValueOneBox.Size = new Size(125, 27);
             ValueOneBox.TabIndex = 3;
+            ValueOneBox.KeyDown += ValueOneBox_KeyDown;
             // 
             // ValueTwoBox
             // 
-            ValueTwoBox.Location = new Point(125, 45);
+            ValueTwoBox.Location = new Point(154, 49);
             ValueTwoBox.Name = "ValueTwoBox";
             ValueTwoBox.Size = new Size(125, 27);
             ValueTwoBox.TabIndex = 4;
+            ValueTwoBox.KeyDown += ValueTwoBox_KeyDown;
             // 
             // InputForm
             // 

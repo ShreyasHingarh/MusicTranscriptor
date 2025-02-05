@@ -1,4 +1,5 @@
-﻿namespace Visualizer
+﻿
+namespace Visualizer
 {
     partial class Form1
     {
@@ -30,6 +31,7 @@
         {
             Game1 = new Game1();
             BackingPanel = new Panel();
+            game11 = new Game1();
             menuStrip1 = new MenuStrip();
             sTFTControlsToolStripMenuItem = new ToolStripMenuItem();
             windowSizeToolStripMenuItem = new ToolStripMenuItem();
@@ -46,6 +48,7 @@
             FileOpener = new OpenFileDialog();
             Log = new RichTextBox();
             Update = new Button();
+            RestoreDefaults = new Button();
             BackingPanel.SuspendLayout();
             menuStrip1.SuspendLayout();
             SuspendLayout();
@@ -55,18 +58,26 @@
             Game1.Location = new Point(0, 0);
             Game1.MouseHoverUpdatesOnly = false;
             Game1.Name = "Game1";
-            Game1.Size = new Size(896, 390);
+            Game1.Size = new Size(0, 0);
             Game1.TabIndex = 0;
-            Game1.Text = "Game1";
             // 
             // BackingPanel
             // 
             BackingPanel.AutoScroll = true;
-            BackingPanel.Controls.Add(Game1);
+            BackingPanel.Controls.Add(game11);
             BackingPanel.Location = new Point(12, 35);
             BackingPanel.Name = "BackingPanel";
             BackingPanel.Size = new Size(1259, 806);
             BackingPanel.TabIndex = 1;
+            // 
+            // game11
+            // 
+            game11.Location = new Point(3, 3);
+            game11.MouseHoverUpdatesOnly = false;
+            game11.Name = "game11";
+            game11.Size = new Size(1767, 965);
+            game11.TabIndex = 0;
+            game11.Text = "game11";
             // 
             // menuStrip1
             // 
@@ -169,23 +180,33 @@
             // Log
             // 
             Log.BackColor = SystemColors.InactiveCaptionText;
-            Log.Enabled = false;
             Log.ForeColor = Color.FloralWhite;
-            Log.Location = new Point(1286, 285);
+            Log.Location = new Point(1286, 218);
             Log.Name = "Log";
+            Log.ReadOnly = true;
             Log.Size = new Size(484, 460);
             Log.TabIndex = 3;
             Log.Text = "";
             // 
             // Update
             // 
-            Update.Location = new Point(1416, 777);
+            Update.Location = new Point(1403, 699);
             Update.Name = "Update";
             Update.Size = new Size(262, 52);
             Update.TabIndex = 4;
             Update.Text = "Update";
             Update.UseVisualStyleBackColor = true;
             Update.Click += Update_Click;
+            // 
+            // RestoreDefaults
+            // 
+            RestoreDefaults.Location = new Point(1403, 773);
+            RestoreDefaults.Name = "RestoreDefaults";
+            RestoreDefaults.Size = new Size(262, 54);
+            RestoreDefaults.TabIndex = 5;
+            RestoreDefaults.Text = "Restore Defaults";
+            RestoreDefaults.UseVisualStyleBackColor = true;
+            RestoreDefaults.Click += RestoreDefaults_Click;
             // 
             // Form1
             // 
@@ -194,6 +215,7 @@
             AutoScroll = true;
             BackColor = SystemColors.ControlDark;
             ClientSize = new Size(1782, 853);
+            Controls.Add(RestoreDefaults);
             Controls.Add(Update);
             Controls.Add(Log);
             Controls.Add(BackingPanel);
@@ -228,5 +250,7 @@
         private ToolStripMenuItem displayBoundToolStripMenuItem;
         private RichTextBox Log;
         private Button Update;
+        private Button RestoreDefaults;
+        private Game1 game11;
     }
 }

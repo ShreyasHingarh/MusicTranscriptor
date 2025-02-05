@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 using Color = Microsoft.Xna.Framework.Color;
 
-namespace FourierTransform
+namespace Visualizer
 {
     internal class Grid
     {
@@ -31,8 +31,7 @@ namespace FourierTransform
         public void Draw(SpriteBatch sprite,SpriteFont font)
         {
             if (Positions.Count == 0) return;
-            var a = new Vector2(10, 0);
-           
+
             foreach (var item in textures.Keys)
             {
                 sprite.Draw(textures[item], Positions[item], Color.White);
@@ -45,7 +44,7 @@ namespace FourierTransform
                 {
                     sprite.DrawString(font, $"{FrequencyBinToFrequency[index]}", FrequencyBinToPosition[index], Color.White);
                 }
-                index = index > 9 ? index += 10 : index += 1;
+                index += 10;
             }
             ;
         }

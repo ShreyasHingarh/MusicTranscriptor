@@ -57,7 +57,7 @@ namespace Visualizer
         private void Done_Click(object sender, EventArgs e)
         {
             double valOne;
-            if(!double.TryParse(ValueOneBox.Text, out valOne)) return;
+            if (!double.TryParse(ValueOneBox.Text, out valOne)) return;
             Values.Add(valOne);
             double valTwo = -4;
             if (ValueTwo.Visible && !double.TryParse(ValueTwoBox.Text, out valTwo))
@@ -70,6 +70,22 @@ namespace Visualizer
                 Values.Add(valTwo);
             }
             this.Close();
+        }
+
+        private void ValueTwoBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                Done_Click(sender, EventArgs.Empty);
+            }
+        }
+
+        private void ValueOneBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Enter)
+            {
+                Done_Click(sender, EventArgs.Empty);
+            }
         }
     }
 }
