@@ -226,14 +226,14 @@ namespace Visualizer
                     if (yPos > maxY) maxY = yPos;
                     count++;
                 }
-                if (i % (savedMagnitudeArrays.Count / 4) == 0)
-                {
-                    if (!grid.TimeToPosition.ContainsKey(x))
-                    {
-                        grid.TimeToPosition.Add(x, new Vector2(xPos + 35, maxY + 15));
-                        x++;
-                    }
-                }
+                //if (i % (savedMagnitudeArrays.Count / 4) == 0)
+                //{
+                //    if (!grid.TimeToPosition.ContainsKey(x))
+                //    {
+                //        grid.TimeToPosition.Add(x, new Vector2(xPos + 35, maxY + 15));
+                //        x++;
+                //    }
+                //}
                 yPos = 50;
                 xPos++;
             }

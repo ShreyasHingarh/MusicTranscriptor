@@ -101,6 +101,7 @@ namespace Visualizer
         {
             UpdateHandler?.Invoke(Current, EventArgs.Empty);
             Log.Text += "Saved Changes \n";
+            Log.Text += "LOADING.... \n";
         }
 
         private void RestoreDefaults_Click(object sender, EventArgs e)
