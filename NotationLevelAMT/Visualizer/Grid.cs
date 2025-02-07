@@ -18,6 +18,7 @@ namespace Visualizer
         public Dictionary<(int, int), Texture2D> textures;
         public Dictionary<(int, int), Vector2> Positions;
         public Dictionary<int, double> FrequencyBinToFrequency;
+        public Dictionary<int, Vector2> TimeToPosition;
         public Dictionary<int, Vector2> FrequencyBinToPosition;
         public int PixelSize;
         public Grid(GraphicsDevice graphicsDevice, int size)
@@ -27,8 +28,11 @@ namespace Visualizer
             Positions = new Dictionary<(int, int), Vector2>();
             FrequencyBinToFrequency = new Dictionary<int, double>();
             FrequencyBinToPosition = new Dictionary<int, Vector2>();
+            TimeToPosition = new Dictionary<int, Vector2>();
         }
-        public void Draw(SpriteBatch sprite,SpriteFont font)
+
+
+        public void Draw(SpriteBatch sprite,SpriteFont font, int maxFrequencyBin)
         {
             if (Positions.Count == 0) return;
 
@@ -37,16 +41,17 @@ namespace Visualizer
                 sprite.Draw(textures[item], Positions[item], Color.White);
             }
 
-            int index = 1;
-            foreach (var item in FrequencyBinToPosition)
+            for(int i = 0;i < maxFrequencyBin;i++)
             {
-                if(FrequencyBinToFrequency.ContainsKey(index))
+                if(FrequencyBinToFrequency.ContainsKey(i))
                 {
-                    sprite.DrawString(font, $"{FrequencyBinToFrequency[index]}", FrequencyBinToPosition[index], Color.White);
+                    sprite.DrawString(font, $"{FrequencyBinToFrequency[i]}", FrequencyBinToPosition[i], Color.White);
                 }
-                index += 10;
             }
-            ;
+            foreach(var item in TimeToPosition)
+            {
+                sprite.DrawString(font, $"{item.Key}", item.Value, Color.White);
+            }
         }
     }
 }

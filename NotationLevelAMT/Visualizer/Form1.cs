@@ -4,7 +4,7 @@ namespace Visualizer
 
     public partial class Form1 : Form
     {
-        Data Current = new Data(4096, 3814, STFT.HannWindow, "..\\Trimmed.wav", 1.035, -950, 1.7, 60, 800);
+        Data Current = new Data(4096, 3814, STFT.HannWindow, "..\\Trimmed.wav", 1.035, -950, 1.7, 100, 800);
         public EventHandler UpdateHandler;
         public Form1()
         {
@@ -36,12 +36,18 @@ namespace Visualizer
             Log.Text += $"Overlap Size Changed from {input.Values[0]} to {input.Values[1]} \n";
             Current.overlapSize = (int)input.Values[1];
         }
-
+        private string GetRelativePath(string absolutePath, string basePath)
+        {
+            Uri fileUri = new Uri(absolutePath);
+            Uri baseUri = new Uri(basePath);
+            return baseUri.MakeRelativeUri(fileUri).ToString().Replace("/", "\\");
+        }
         private void changeAudioToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (FileOpener.ShowDialog() == DialogResult.OK)
             {
-                Current.FilePath = FileOpener.FileName;
+                Current.FilePath = GetRelativePath(FileOpener.FileName, AppDomain.CurrentDomain.BaseDirectory);
+
                 Log.Text += $"File path changed to {Current.FilePath} \n";
             }
         }
@@ -77,9 +83,9 @@ namespace Visualizer
         {
             InputForm input = new InputForm(new Info(Current.Pow, "Pow"), new Info(Current.Offset, "Offset"));
             input.ShowDialog();
-            Log.Text += $"Log Function Changed from {input.Values[0]} ^ ({input.Values[2]} + i) to " +
-                                $"{input.Values[1]} ^ ({input.Values[3]} + i) \n";
-            Current.Pow = input.Values[1];
+            Log.Text += $"Log Function Changed from {input.Values[0]} ^ ({input.Values[1]} + i) to " +
+                                $"{input.Values[2]} ^ ({input.Values[3]} + i) \n";
+            Current.Pow = input.Values[2];
             Current.Offset = input.Values[3];
         }
 
@@ -107,3 +113,4 @@ namespace Visualizer
         
     }
 }
+            

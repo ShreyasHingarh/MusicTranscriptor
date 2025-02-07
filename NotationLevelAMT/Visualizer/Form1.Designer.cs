@@ -67,7 +67,7 @@ namespace Visualizer
             BackingPanel.Controls.Add(game11);
             BackingPanel.Location = new Point(12, 35);
             BackingPanel.Name = "BackingPanel";
-            BackingPanel.Size = new Size(1259, 806);
+            BackingPanel.Size = new Size(1260, 806);
             BackingPanel.TabIndex = 1;
             // 
             // game11
@@ -75,7 +75,7 @@ namespace Visualizer
             game11.Location = new Point(3, 3);
             game11.MouseHoverUpdatesOnly = false;
             game11.Name = "game11";
-            game11.Size = new Size(1767, 965);
+            game11.Size = new Size(2048, 950);
             game11.TabIndex = 0;
             game11.Text = "game11";
             // 

@@ -20,9 +20,6 @@ namespace Visualizer
         public static STFT stft;
         static bool hasRun = false;
         private static SpriteFont font;
-        static Vector2 TimePos = new Vector2(550, 680);
-        static Vector2 FrequencyPos = new Vector2(30, 425);
-        
         private static int windowSize;
         private static int overlapSize;
         private static Func<int, int, double> Function;
@@ -33,7 +30,7 @@ namespace Visualizer
         private static int Bound;
         private static int DisplayBound;
         static EventHandler updateInside;
-        static Data Default = new Data(4096, 3814, STFT.HannWindow, "..\\Trimmed.wav", 1.035, -950, 1.7, 60, 800);
+        static Data Default = new Data(4096, 3814, STFT.HannWindow, "..\\Trimmed.wav", 1.035, -950, 1.7, 100, 800);
         static GraphicsDevice GraphicsDevice;
         public Game1()
         {
@@ -81,12 +78,12 @@ namespace Visualizer
             Editor.spriteBatch.Begin();
             if (!hasRun)
             {
-                Editor.spriteBatch.DrawString(font, "Loading", new Vector2(300, 500), Color.Black);
+                Editor.spriteBatch.DrawString(font, "Loading...", new Vector2(1260/2, 806/2), Color.Black,0,new Vector2(60,20),1,SpriteEffects.None,0);
             }
             else
             {
                 Editor.GraphicsDevice.Clear(Color.Black);
-                stft.DrawSpectrogram(Editor.spriteBatch, font, TimePos, FrequencyPos);
+                stft.DrawSpectrogram(Editor.spriteBatch, font);
             }
             Editor.spriteBatch.End();
         }
@@ -97,6 +94,7 @@ namespace Visualizer
                 Pow, Offset, Multiplier, Bound, DisplayBound);
             stft.RunAudio();
             hasRun = false;
+            GC.Collect();
         }
         public void updateHandler(object? obj, EventArgs args)
         {

@@ -14,6 +14,7 @@ using System.Threading.Tasks;
 
 using Color = Microsoft.Xna.Framework.Color;
 using Complex = System.Numerics.Complex;
+using Vector2 = Microsoft.Xna.Framework.Vector2;
 namespace Visualizer
 {
 
@@ -29,12 +30,15 @@ namespace Visualizer
         private int sampleRate;
         public List<double[]> savedMagnitudeArrays;
 
+
+        Vector2 TimePos;// = new Vector2(550, 680);
+        Vector2 FrequencyPos;//= new Vector2(30, 425);
         private double Pow;
         private double Offset;
         private double Multiplier;
         private int Bound;
         private int DisplayBound;
-
+        private int maxFrequencyBin = 0;
         Texture2D texture;
         Grid grid;
 
@@ -180,9 +184,13 @@ namespace Visualizer
             
             int yPos = 50;
             int xPos = 100;
-            int count = 10;
-            int incre = 1;
 
+            int maxY = 0;
+            int x = 0;
+
+            int count = 0;
+            int incre = 1;
+            int topBound = 45;
             for (int i = 0;i < savedMagnitudeArrays.Count;i += incre)
             {
                 int numBins = savedMagnitudeArrays[i].Length / 2 + 1;
@@ -205,18 +213,33 @@ namespace Visualizer
                         grid.Positions.Add((yPos, xPos), new Microsoft.Xna.Framework.Vector2(xPos, yPos));
                     }
                     int val = savedMagnitudeArrays[i].Length / 2 + 1 - frequencyBin;
+                    if (val > maxFrequencyBin) maxFrequencyBin = val;
                     if (!grid.FrequencyBinToFrequency.ContainsKey(val)
-                        && (val % count == 0))
+                        && count > topBound && i == 0)
                     {
-                        count += 10;
+                        count = 0;
+                        topBound -= 5;
                         grid.FrequencyBinToFrequency.Add(val, val * sampleRate / bufferSize);
-                        grid.FrequencyBinToPosition.Add(val, new Microsoft.Xna.Framework.Vector2(30, yPos));
+                        grid.FrequencyBinToPosition.Add(val, new Vector2(40, yPos));
                     }
                     yPos += size;
+                    if (yPos > maxY) maxY = yPos;
+                    count++;
                 }
-                yPos = 10;
+                if (i % (savedMagnitudeArrays.Count / 4) == 0)
+                {
+                    if (!grid.TimeToPosition.ContainsKey(x))
+                    {
+                        grid.TimeToPosition.Add(x, new Vector2(xPos + 35, maxY + 15));
+                        x++;
+                    }
+                }
+                yPos = 50;
                 xPos++;
             }
+            
+            FrequencyPos = new Vector2(10, maxY / 2 + 50);
+            TimePos = new Vector2(1260 / 2 + 50, maxY + 50);
             ;
         }
 
@@ -232,12 +255,11 @@ namespace Visualizer
             //return new Color((int)(otherVal * Multiplier), (int)(otherVal * Multiplier), 20);
         }
         
-        public void DrawSpectrogram(SpriteBatch spritebatch,SpriteFont font
-                , Microsoft.Xna.Framework.Vector2 Time, Microsoft.Xna.Framework.Vector2 Frequency)
+        public void DrawSpectrogram(SpriteBatch spritebatch,SpriteFont font)
         {
-            spritebatch.DrawString(font, "Time", Time, Color.White);
-            spritebatch.DrawString(font, "Frequency", Frequency, Color.White,(float)Math.PI/2, Microsoft.Xna.Framework.Vector2.Zero, 1, SpriteEffects.None, 0);
-            grid.Draw(spritebatch,font);
+            spritebatch.DrawString(font, "Time", TimePos, Color.White);
+            spritebatch.DrawString(font, "Frequency", FrequencyPos, Color.White,-(float)Math.PI/2, Microsoft.Xna.Framework.Vector2.Zero, 1, SpriteEffects.None, 0);
+            grid.Draw(spritebatch,font,maxFrequencyBin);
         }
     }
 }
