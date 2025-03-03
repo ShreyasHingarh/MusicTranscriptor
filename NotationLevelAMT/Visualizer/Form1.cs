@@ -24,7 +24,11 @@ namespace Visualizer
         {
             InputForm input = new InputForm(new Info(Current.windowSize, "WindowSize"), new Info());
             input.ShowDialog();
-            
+            if(input.Values.Count == 1)
+            {
+                Log.Text += $"Closed";
+                return;
+            }
             Log.Text += $"Window Size Changed from {input.Values[0]} to {input.Values[1]} \n";
             Current.windowSize = (int)input.Values[1];
         }
@@ -33,6 +37,11 @@ namespace Visualizer
         {
             InputForm input = new InputForm(new Info(Current.overlapSize, "OverlapSize"), new Info());
             input.ShowDialog();
+            if (input.Values.Count == 1)
+            {
+                Log.Text += $"Closed";
+                return;
+            }
             Log.Text += $"Overlap Size Changed from {input.Values[0]} to {input.Values[1]} \n";
             Current.overlapSize = (int)input.Values[1];
         }
@@ -67,6 +76,11 @@ namespace Visualizer
         {
             InputForm input = new InputForm(new Info(Current.Bound, "ColorBound"), new Info());
             input.ShowDialog();
+            if (input.Values.Count == 1)
+            {
+                Log.Text += $"Closed";
+                return;
+            }
             Log.Text += $"Color Bound Changed from {input.Values[0]} to {input.Values[1]} \n";
             Current.Bound = (int)input.Values[1];
         }
@@ -75,6 +89,11 @@ namespace Visualizer
         {
             InputForm input = new InputForm(new Info(Current.Multiplier, "Multiplier"), new Info());
             input.ShowDialog();
+            if (input.Values.Count == 1)
+            {
+                Log.Text += $"Closed";
+                return;
+            }
             Log.Text += $"Color Multiplier Changed from {input.Values[0]} to {input.Values[1]} \n";
             Current.Multiplier = (int)input.Values[1];
         }
@@ -83,6 +102,11 @@ namespace Visualizer
         {
             InputForm input = new InputForm(new Info(Current.Pow, "Pow"), new Info(Current.Offset, "Offset"));
             input.ShowDialog();
+            if (input.Values.Count == 2)
+            {
+                Log.Text += $"Closed";
+                return;
+            }
             Log.Text += $"Log Function Changed from {input.Values[0]} ^ ({input.Values[1]} + i) to " +
                                 $"{input.Values[2]} ^ ({input.Values[3]} + i) \n";
             Current.Pow = input.Values[2];
@@ -93,6 +117,11 @@ namespace Visualizer
         {
             InputForm input = new InputForm(new Info(Current.DisplayBound, "DisplayBound"), new Info());
             input.ShowDialog();
+            if (input.Values.Count == 1)
+            {
+                Log.Text += $"Closed";
+                return;
+            }
             Log.Text += $"Display Bound Changed from {input.Values[0]} to {input.Values[1]} \n";
             Current.DisplayBound = (int)input.Values[1];
         }
