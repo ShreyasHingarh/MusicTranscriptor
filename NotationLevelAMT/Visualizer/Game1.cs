@@ -38,7 +38,7 @@ namespace Visualizer
         } 
         public static bool SetUpGame(Data data)
         {
-            //if ((data.windowSize > windowSize || data.overlapSize > overlapSize) && data.Offset == Offset) return false; 
+            if ((data.windowSize > windowSize || data.overlapSize > overlapSize) && data.Offset == Offset) return false; 
             windowSize = data.windowSize;
             overlapSize = data.overlapSize;
             Function = data.Function;
