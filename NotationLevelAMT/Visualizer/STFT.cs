@@ -19,7 +19,18 @@ namespace Visualizer
 {
 
     internal class STFT
-    {
+    {        
+        public bool hasBeenSetUp = false;
+
+        private Vector2 TimePos;
+        private List<double[]> savedMagnitudeArrays { get; set; }
+        private Vector2 FrequencyPos;
+        private double Pow;
+        private double Offset;
+        private double Multiplier;
+        private int Bound;
+        private int DisplayBound;
+        private int maxFrequencyBin = 0;
         private DynamicSoundEffectInstance dynamicSound;
         private Stream audioStream;
         private BinaryReader reader;
@@ -28,38 +39,36 @@ namespace Visualizer
         private int hopsize;
         private double[] windowingFunction;
         private int sampleRate;
-        public List<double[]> savedMagnitudeArrays;
 
-
-        Vector2 TimePos;// = new Vector2(550, 680);
-        Vector2 FrequencyPos;//= new Vector2(30, 425);
-        private double Pow;
-        private double Offset;
-        private double Multiplier;
-        private int Bound;
-        private int DisplayBound;
-        private int maxFrequencyBin = 0;
         Texture2D texture;
         Grid grid;
+        
 
         public STFT(string filePath, int windowSize, GraphicsDevice device, int overlapSize, Func<int, int, double> WindowFunction
                 , double p, double off, double mult, int bound, int displayBound)
         {
+            try
+            {
+                audioStream = TitleContainer.OpenStream(filePath);
+            }
+            catch
+            {
+                hasBeenSetUp = false;
+                return;
+            }
+            hasBeenSetUp = true;
             Pow = p;
             Offset = off;
             Multiplier = mult;
             Bound = bound;
             DisplayBound = displayBound;
-
-
             savedMagnitudeArrays = new List<double[]>();
-            grid = new Grid(device,1); 
-            audioStream = TitleContainer.OpenStream(filePath);
+            grid = new Grid(device, 1); 
+            
             reader = new BinaryReader(audioStream);
 
             bufferSize = windowSize;
             hopsize = bufferSize - overlapSize;
-
             buffer = new byte[bufferSize];
 
             windowingFunction = new double[bufferSize];
@@ -160,7 +169,7 @@ namespace Visualizer
         {
             return 2 * ((value - min) / (max - min)) - 1;
         }
-        public void ProcessSpectrogram(GraphicsDevice graphicsDevice)
+        public bool ProcessSpectrogram(GraphicsDevice graphicsDevice)
         {
             double max = double.MinValue;
             double min = double.MaxValue;
@@ -191,6 +200,9 @@ namespace Visualizer
             int count = 0;
             int incre = 1;
             int topBound = 45;
+            
+           
+
             for (int i = 0;i < savedMagnitudeArrays.Count;i += incre)
             {
                 int numBins = savedMagnitudeArrays[i].Length / 2 + 1;
@@ -199,7 +211,11 @@ namespace Visualizer
                     double avg = Math.Log10(savedMagnitudeArrays[i][frequencyBin] + 1); 
                     double normalizedValue = Normalize(min, max, avg);
                     var a = ChooseColor(normalizedValue);
-                    int size = (int)Math.Pow(Pow, Offset + frequencyBin) + 1; //(int)(1 + Math.Log10(j * Multiplier + 1));
+                    int size = (int)Math.Pow(Pow, Offset + frequencyBin) + 1;
+                    if(size == int.MaxValue)
+                    {
+                        return false;
+                    }
                     if (a.R > Bound)
                     {
                         Texture2D texture = new Texture2D(graphicsDevice, 1, size);
@@ -240,7 +256,7 @@ namespace Visualizer
             
             FrequencyPos = new Vector2(10, maxY / 2 + 50);
             TimePos = new Vector2(1260 / 2 + 50, maxY + 50);
-            ;
+            return true;
         }
 
         private Color ChooseColor(double normalizedValue)

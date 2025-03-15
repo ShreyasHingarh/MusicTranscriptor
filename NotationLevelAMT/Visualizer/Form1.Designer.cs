@@ -29,6 +29,7 @@ namespace Visualizer
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             Game1 = new Game1();
             BackingPanel = new Panel();
             game11 = new Game1();
@@ -49,6 +50,7 @@ namespace Visualizer
             Log = new RichTextBox();
             Update = new Button();
             RestoreDefaults = new Button();
+            richTextBox1 = new RichTextBox();
             BackingPanel.SuspendLayout();
             menuStrip1.SuspendLayout();
             SuspendLayout();
@@ -208,6 +210,14 @@ namespace Visualizer
             RestoreDefaults.UseVisualStyleBackColor = true;
             RestoreDefaults.Click += RestoreDefaults_Click;
             // 
+            // richTextBox1
+            // 
+            richTextBox1.Location = new Point(1301, 52);
+            richTextBox1.Name = "richTextBox1";
+            richTextBox1.Size = new Size(448, 130);
+            richTextBox1.TabIndex = 6;
+            richTextBox1.Text = resources.GetString("richTextBox1.Text");
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -215,6 +225,7 @@ namespace Visualizer
             AutoScroll = true;
             BackColor = SystemColors.ControlDark;
             ClientSize = new Size(1782, 853);
+            Controls.Add(richTextBox1);
             Controls.Add(RestoreDefaults);
             Controls.Add(Update);
             Controls.Add(Log);
@@ -252,5 +263,6 @@ namespace Visualizer
         private Button Update;
         private Button RestoreDefaults;
         private Game1 game11;
+        private RichTextBox richTextBox1;
     }
 }

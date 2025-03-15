@@ -24,19 +24,20 @@ namespace Visualizer
         }
 
         private void Form1_Load(object sender, EventArgs e)
-        {  
+        {
             FileOpener.InitialDirectory = "C:\\";
             FileOpener.Filter = "WAV files (*.wav)|*.wav";
             FileOpener.FilterIndex = 1;
             FileOpener.RestoreDirectory = true;
             UpdateHandler += Game1.updateHandler;
+            Game1.FileHandler += changeAudioToolStripMenuItem_Click;
         }
 
         private void windowSizeToolStripMenuItem_Click(object sender, EventArgs e)
         {
             InputForm input = new InputForm(new Info(Current.windowSize, "WindowSize"), new Info());
             input.ShowDialog();
-            if(input.Values.Count == 1)
+            if (input.Values.Count == 1)
             {
                 Log.Text += $"Closed";
                 return;

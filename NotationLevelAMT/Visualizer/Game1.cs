@@ -18,7 +18,7 @@ namespace Visualizer
     internal class Game1 : MonoGameControl
     {
         public static STFT stft;
-        static bool hasRun = false;
+        static bool? hasRun = false;
         private static SpriteFont font;
         private static int windowSize;
         private static int overlapSize;
@@ -30,6 +30,8 @@ namespace Visualizer
         private static int Bound;
         private static int DisplayBound;
         static EventHandler updateInside;
+
+        public static EventHandler FileHandler;
         static Data Default = new Data(4096, 3814, STFT.HannWindow, "..\\Trimmed.wav", 1.035, -950, 1.7, 100, 800);
         static GraphicsDevice GraphicsDevice;
         public Game1()
@@ -38,7 +40,7 @@ namespace Visualizer
         } 
         public static bool SetUpGame(Data data)
         {
-            if ((data.windowSize > windowSize || data.overlapSize > overlapSize) && data.Offset == Offset) return false; 
+            if ((data.windowSize > windowSize) && data.Offset == Offset) return false; 
             windowSize = data.windowSize;
             overlapSize = data.overlapSize;
             Function = data.Function;
@@ -66,17 +68,20 @@ namespace Visualizer
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed 
                 || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Application.Exit();
-            if (!hasRun)
+            if (hasRun == false)
             {
                 hasRun = true;
-                stft.ProcessSpectrogram(Editor.GraphicsDevice);
+                if(!stft.ProcessSpectrogram(Editor.GraphicsDevice))
+                {
+                    hasRun = null;
+                }
                 GC.Collect();
             }
         }
         protected override void Draw()
         {
             Editor.spriteBatch.Begin();
-            if (!hasRun)
+            if (hasRun != true)
             {
                 Editor.spriteBatch.DrawString(font, "Loading...", new Vector2(1260/2, 806/2), Color.Black,0,new Vector2(60,20),1,SpriteEffects.None,0);
             }
@@ -89,9 +94,19 @@ namespace Visualizer
         }
         static void Listener(object? obj, EventArgs a)
         {
-            if (!SetUpGame(obj as Data)) return;
+            if (!SetUpGame(obj as Data))
+            {
+                hasRun = null; 
+                return;
+            }
             stft = new STFT(FilePath, windowSize, GraphicsDevice, overlapSize, Function,
-                Pow, Offset, Multiplier, Bound, DisplayBound);
+            Pow, Offset, Multiplier, Bound, DisplayBound);
+            if(!stft.hasBeenSetUp)
+            {
+                hasRun = null;
+                FileHandler?.Invoke(null, EventArgs.Empty);
+                return;
+            }
             stft.RunAudio();
             hasRun = false;
             GC.Collect();
