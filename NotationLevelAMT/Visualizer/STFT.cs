@@ -18,19 +18,19 @@ using Vector2 = Microsoft.Xna.Framework.Vector2;
 namespace Visualizer
 {
 
-    internal class STFT
+    public class STFT
     {        
         public bool hasBeenSetUp = false;
 
         private Vector2 TimePos;
-        private List<double[]> savedMagnitudeArrays { get; set; }
+        public List<double[]> savedMagnitudeArrays { get; set; }
         private Vector2 FrequencyPos;
-        private double Pow;
-        private double Offset;
-        private double Multiplier;
-        private int Bound;
-        private int DisplayBound;
-        private int maxFrequencyBin = 0;
+        public double Pow;
+        public double Offset;
+        public double Multiplier;
+        public int Bound;
+        public int DisplayBound;
+        public int maxFrequencyBin = 0;
         private DynamicSoundEffectInstance dynamicSound;
         private Stream audioStream;
         private BinaryReader reader;
@@ -202,7 +202,6 @@ namespace Visualizer
             int topBound = 45;
             
            
-
             for (int i = 0;i < savedMagnitudeArrays.Count;i += incre)
             {
                 int numBins = savedMagnitudeArrays[i].Length / 2 + 1;
@@ -218,6 +217,7 @@ namespace Visualizer
                     }
                     if (a.R > Bound)
                     {
+
                         Texture2D texture = new Texture2D(graphicsDevice, 1, size);
                         Color[] array = new Color[size * 1];
                         for(int colorIndex = 0; colorIndex < array.Length; colorIndex++)
@@ -242,14 +242,6 @@ namespace Visualizer
                     if (yPos > maxY) maxY = yPos;
                     count++;
                 }
-                //if (i % (savedMagnitudeArrays.Count / 4) == 0)
-                //{
-                //    if (!grid.TimeToPosition.ContainsKey(x))
-                //    {
-                //        grid.TimeToPosition.Add(x, new Vector2(xPos + 35, maxY + 15));
-                //        x++;
-                //    }
-                //}
                 yPos = 50;
                 xPos++;
             }

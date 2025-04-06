@@ -51,6 +51,7 @@ namespace Visualizer
             Update = new Button();
             RestoreDefaults = new Button();
             richTextBox1 = new RichTextBox();
+            GenerateMusic = new Button();
             BackingPanel.SuspendLayout();
             menuStrip1.SuspendLayout();
             SuspendLayout();
@@ -192,9 +193,9 @@ namespace Visualizer
             // 
             // Update
             // 
-            Update.Location = new Point(1403, 699);
+            Update.Location = new Point(1301, 699);
             Update.Name = "Update";
-            Update.Size = new Size(262, 52);
+            Update.Size = new Size(227, 52);
             Update.TabIndex = 4;
             Update.Text = "Update";
             Update.UseVisualStyleBackColor = true;
@@ -202,7 +203,7 @@ namespace Visualizer
             // 
             // RestoreDefaults
             // 
-            RestoreDefaults.Location = new Point(1403, 773);
+            RestoreDefaults.Location = new Point(1403, 776);
             RestoreDefaults.Name = "RestoreDefaults";
             RestoreDefaults.Size = new Size(262, 54);
             RestoreDefaults.TabIndex = 5;
@@ -218,6 +219,16 @@ namespace Visualizer
             richTextBox1.TabIndex = 6;
             richTextBox1.Text = resources.GetString("richTextBox1.Text");
             // 
+            // GenerateMusic
+            // 
+            GenerateMusic.Location = new Point(1543, 699);
+            GenerateMusic.Name = "GenerateMusic";
+            GenerateMusic.Size = new Size(227, 52);
+            GenerateMusic.TabIndex = 7;
+            GenerateMusic.Text = "Generate Music";
+            GenerateMusic.UseVisualStyleBackColor = true;
+            GenerateMusic.Click += GenerateMusic_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -225,6 +236,7 @@ namespace Visualizer
             AutoScroll = true;
             BackColor = SystemColors.ControlDark;
             ClientSize = new Size(1782, 853);
+            Controls.Add(GenerateMusic);
             Controls.Add(richTextBox1);
             Controls.Add(RestoreDefaults);
             Controls.Add(Update);
@@ -264,5 +276,6 @@ namespace Visualizer
         private Button RestoreDefaults;
         private Game1 game11;
         private RichTextBox richTextBox1;
+        private Button GenerateMusic;
     }
 }

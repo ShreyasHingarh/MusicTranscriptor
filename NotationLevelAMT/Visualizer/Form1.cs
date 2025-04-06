@@ -108,7 +108,7 @@ namespace Visualizer
                 return;
             }
             Log.Text += $"Color Multiplier Changed from {input.Values[0]} to {input.Values[1]} \n";
-            Current.Multiplier = (int)input.Values[1];
+            Current.Multiplier = input.Values[1];
         }
 
         private void logToolStripMenuItem_Click(object sender, EventArgs e)
@@ -153,7 +153,11 @@ namespace Visualizer
             Log.Text += "Restored Defaults \n";
         }
 
-        
+        private void GenerateMusic_Click(object sender, EventArgs e)
+        {
+            Music musicGen = new Music(Game1.stft);
+            musicGen.ShowDialog();
+        }
     }
 }
             
