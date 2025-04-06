@@ -211,10 +211,15 @@ namespace Visualizer
                     double normalizedValue = Normalize(min, max, avg);
                     var a = ChooseColor(normalizedValue);
                     int size = (int)Math.Pow(Pow, Offset + frequencyBin) + 1;
-                    if(size == int.MaxValue)
+                    if(size < 1)
                     {
-                        return false;
+                        size = 1;
                     }
+                    else if(size > 8)
+                    {
+                        size = 8;
+                    }
+
                     if (a.R > Bound)
                     {
 
