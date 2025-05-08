@@ -32,7 +32,7 @@ namespace Visualizer
         static EventHandler updateInside;
 
         public static EventHandler FileHandler;
-        static Data Default = new Data(4096, 3814, STFT.HannWindow, "..\\Trimmed.wav", 1.035, -950, 1.7, 100, 800);
+        static Data Default = new Data(4096, 3800, STFT.HannWindow, "..\\Trimmed.wav", 0,0, 1.25, 140, 0);
         static GraphicsDevice GraphicsDevice;
         public Game1()
         {

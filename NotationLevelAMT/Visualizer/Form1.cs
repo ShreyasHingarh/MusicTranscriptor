@@ -147,8 +147,9 @@ namespace Visualizer
         }
 
         private void RestoreDefaults_Click(object sender, EventArgs e)
-        {
-            Current = new Data(4096, 3814, STFT.HannWindow, "..\\Trimmed.wav", 1.035, -950, 1.7, 60, 800);
+        {        
+            Current = new Data(2048, 1024, STFT.HannWindow, "..\\Trimmed.wav", 1.035, -950, 1.25, 100, 0);
+
             UpdateHandler?.Invoke(Current, EventArgs.Empty);
             Log.Text += "Restored Defaults \n";
         }

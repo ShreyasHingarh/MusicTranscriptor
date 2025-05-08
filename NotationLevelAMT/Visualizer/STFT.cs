@@ -167,7 +167,7 @@ namespace Visualizer
         }
         public double Normalize(double min, double max, double value)
         {
-            return 2 * ((value - min) / (max - min)) - 1;
+            return ((value - min) / (max - min));
         }
         public bool ProcessSpectrogram(GraphicsDevice graphicsDevice)
         {
@@ -190,7 +190,9 @@ namespace Visualizer
             }
             min = Math.Log10(min + 1);
             max = Math.Log10(max + 1);
-            
+            //1024 x 1163
+            //4096, 3814
+            ;
             int yPos = 50;
             int xPos = 100;
 
@@ -200,32 +202,26 @@ namespace Visualizer
             int count = 0;
             int incre = 1;
             int topBound = 45;
-            
-           
-            for (int i = 0;i < savedMagnitudeArrays.Count;i += incre)
+
+            int bin = 1000 * bufferSize / sampleRate;
+            int DisplayBound = savedMagnitudeArrays[0].Length / 2 + 1 - bin;
+            ;
+            for (int i = 0; i < savedMagnitudeArrays.Count; i += incre)
             {
                 int numBins = savedMagnitudeArrays[i].Length / 2 + 1;
-                for (int frequencyBin = DisplayBound; frequencyBin < savedMagnitudeArrays[i].Length / 2 + 1;frequencyBin += incre)
-                {
-                    double avg = Math.Log10(savedMagnitudeArrays[i][frequencyBin] + 1); 
+                
+                for (int frequencyBin = DisplayBound; frequencyBin < savedMagnitudeArrays[i].Length / 2 + 1; frequencyBin += incre)
+                {                    
+                    double avg = Math.Log10(savedMagnitudeArrays[i][frequencyBin] + 1);
                     double normalizedValue = Normalize(min, max, avg);
                     var a = ChooseColor(normalizedValue);
-                    int size = (int)Math.Pow(Pow, Offset + frequencyBin) + 1;
-                    if(size < 1)
-                    {
-                        size = 1;
-                    }
-                    else if(size > 8)
-                    {
-                        size = 8;
-                    }
+                    int size = 6; // (int)Math.Pow(Pow, Offset + frequencyBin) + 1;
 
-                    if (a.R > Bound)
+                    if (a.R > 100)
                     {
-
                         Texture2D texture = new Texture2D(graphicsDevice, 1, size);
                         Color[] array = new Color[size * 1];
-                        for(int colorIndex = 0; colorIndex < array.Length; colorIndex++)
+                        for (int colorIndex = 0; colorIndex < array.Length; colorIndex++)
                         {
                             array[colorIndex] = a;
                         }
@@ -233,16 +229,16 @@ namespace Visualizer
                         grid.textures.Add((yPos, xPos), texture);
                         grid.Positions.Add((yPos, xPos), new Microsoft.Xna.Framework.Vector2(xPos, yPos));
                     }
-                    int val = savedMagnitudeArrays[i].Length / 2 + 1 - frequencyBin;
-                    if (val > maxFrequencyBin) maxFrequencyBin = val;
-                    if (!grid.FrequencyBinToFrequency.ContainsKey(val)
-                        && count > topBound && i == 0)
-                    {
-                        count = 0;
-                        topBound -= 5;
-                        grid.FrequencyBinToFrequency.Add(val, val * sampleRate / bufferSize);
-                        grid.FrequencyBinToPosition.Add(val, new Vector2(40, yPos));
-                    }
+
+                    //if (val > maxFrequencyBin) maxFrequencyBin = val;
+                    //if (!grid.FrequencyBinToFrequency.ContainsKey(val)
+                    //    && count > topBound && i == 0)
+                    //{
+                    //    count = 0;
+                    //    topBound -= 5;
+                    //    grid.FrequencyBinToFrequency.Add(val, actualFrequency);
+                    //    grid.FrequencyBinToPosition.Add(val, new Vector2(40, yPos));
+                    //}
                     yPos += size;
                     if (yPos > maxY) maxY = yPos;
                     count++;
@@ -250,16 +246,20 @@ namespace Visualizer
                 yPos = 50;
                 xPos++;
             }
-            
+
             FrequencyPos = new Vector2(10, maxY / 2 + 50);
             TimePos = new Vector2(1260 / 2 + 50, maxY + 50);
+
             return true;
         }
 
         private Color ChooseColor(double normalizedValue)
         {
-            float otherVal = (float)(Math.Pow(normalizedValue, 1.65) * 255); //(float)(Math.Log10(normalizedValue + 1) * 255); //(float)(128 * normalizedValue + 127);
-            
+            //float otherVal = (float)(Math.Pow(normalizedValue + 0.1, 2.5) * 255);
+            float otherVal = (float)(Math.Pow(normalizedValue, 2.5) * 255);
+
+
+
             return new Color(
                 (int)(otherVal * Multiplier),  // Red channel
                 (int)((1 - otherVal) * 255),   // Green decreases as red increases
