@@ -2,16 +2,6 @@
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 
-using SharpDX.MediaFoundation;
-
-using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Numerics;
-using System.Text;
-using System.Threading.Tasks;
-
 using Color = Microsoft.Xna.Framework.Color;
 using Complex = System.Numerics.Complex;
 using Vector2 = Microsoft.Xna.Framework.Vector2;
@@ -25,12 +15,9 @@ namespace Visualizer
         private Vector2 TimePos;
         public List<double[]> savedMagnitudeArrays { get; set; }
         private Vector2 FrequencyPos;
-        public double Pow;
-        public double Offset;
         public double Multiplier;
-        public int Bound;
-        public int DisplayBound;
         public int maxFrequencyBin = 0;
+        
         private DynamicSoundEffectInstance dynamicSound;
         private Stream audioStream;
         private BinaryReader reader;
@@ -39,53 +26,50 @@ namespace Visualizer
         private int hopsize;
         private double[] windowingFunction;
         private int sampleRate;
+        private int frequencyBound = 1000; //in Hz, default is 1000
 
+        public Data currentData;
         Texture2D texture;
         Grid grid;
         
-
-        public STFT(string filePath, int windowSize, GraphicsDevice device, int overlapSize, Func<int, int, double> WindowFunction
-                , double p, double off, double mult, int bound, int displayBound)
+        public STFT(Data data, GraphicsDevice device)
         {
             try
             {
-                audioStream = TitleContainer.OpenStream(filePath);
+                audioStream = TitleContainer.OpenStream(data.FilePath);
             }
             catch
             {
                 hasBeenSetUp = false;
                 return;
-            }
+            }   
+            currentData = data.CreateCopy();
             hasBeenSetUp = true;
-            Pow = p;
-            Offset = off;
-            Multiplier = mult;
-            Bound = bound;
-            DisplayBound = displayBound;
+            Multiplier = data.Multiplier;
             savedMagnitudeArrays = new List<double[]>();
-            grid = new Grid(device, 1); 
-            
+            grid = new Grid(device, 1);
+
             reader = new BinaryReader(audioStream);
 
-            bufferSize = windowSize;
-            hopsize = bufferSize - overlapSize;
+            bufferSize = data.windowSize;
+            hopsize = bufferSize - data.overlapSize;
             buffer = new byte[bufferSize];
 
             windowingFunction = new double[bufferSize];
             for (int i = 0; i < bufferSize; i++)
             {
-                windowingFunction[i] = WindowFunction(i,bufferSize);
+                windowingFunction[i] = data.Function(i, bufferSize);
             }
-            
+
             reader.ReadBytes(22);
             AudioChannels channel = (AudioChannels)reader.ReadInt16();
-            sampleRate =  reader.ReadInt32();
+            sampleRate = reader.ReadInt32();
             dynamicSound = new DynamicSoundEffectInstance(sampleRate, channel);
             dynamicSound.BufferNeeded += DynamicSound_BufferNeeded;
-            
+
             texture = new Texture2D(device, 1, 1);
-            
         }
+
         public static double HannWindow(int i, int bufferSize) => 0.5 * (1 - Math.Cos(2 * Math.PI * i / (bufferSize - 1)));
         public static double HammWindow(int i, int bufferSize) => 0.54 - 0.46 * Math.Cos(2 * Math.PI * i / (bufferSize - 1));
 
@@ -193,7 +177,7 @@ namespace Visualizer
             //1024 x 1163
             //4096, 3814
             ;
-            int yPos = 50;
+            int yPos = 100;
             int xPos = 100;
 
             int maxY = 0;
@@ -203,8 +187,10 @@ namespace Visualizer
             int incre = 1;
             int topBound = 45;
 
-            int bin = 1000 * bufferSize / sampleRate;
+            int bin = frequencyBound * bufferSize / sampleRate;
             int DisplayBound = savedMagnitudeArrays[0].Length / 2 + 1 - bin;
+            int size = 4; // (int)Math.Pow(Pow, Offset + frequencyBin) + 1;
+
             ;
             for (int i = 0; i < savedMagnitudeArrays.Count; i += incre)
             {
@@ -215,8 +201,7 @@ namespace Visualizer
                     double avg = Math.Log10(savedMagnitudeArrays[i][frequencyBin] + 1);
                     double normalizedValue = Normalize(min, max, avg);
                     var a = ChooseColor(normalizedValue);
-                    int size = 6; // (int)Math.Pow(Pow, Offset + frequencyBin) + 1;
-
+                    
                     if (a.R > 100)
                     {
                         Texture2D texture = new Texture2D(graphicsDevice, 1, size);
@@ -255,17 +240,16 @@ namespace Visualizer
 
         private Color ChooseColor(double normalizedValue)
         {
-            //float otherVal = (float)(Math.Pow(normalizedValue + 0.1, 2.5) * 255);
             float otherVal = (float)(Math.Pow(normalizedValue, 2.5) * 255);
+            float t = Math.Clamp(otherVal / 255f, 0f, 1f);
 
+            // Dark blue: (20, 0, 60)
+            // Pink:      (255, 105, 180)
+            int r = (int)(20 + t * (255 - 20));
+            int g = (int)(0 + t * (105 - 0));
+            int b = (int)(60 + t * (180 - 60));
 
-
-            return new Color(
-                (int)(otherVal * Multiplier),  // Red channel
-                (int)((1 - otherVal) * 255),   // Green decreases as red increases
-                (int)(Math.Sqrt(otherVal) * 255) // Add blue for depth
-            );
-            //return new Color((int)(otherVal * Multiplier), (int)(otherVal * Multiplier), 20);
+            return new Color(r, g, b);
         }
         
         public void DrawSpectrogram(SpriteBatch spritebatch,SpriteFont font)

@@ -31,29 +31,23 @@ namespace Visualizer
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             Game1 = new Game1();
+            FileOpener = new OpenFileDialog();
             BackingPanel = new Panel();
             game11 = new Game1();
-            menuStrip1 = new MenuStrip();
-            sTFTControlsToolStripMenuItem = new ToolStripMenuItem();
-            windowSizeToolStripMenuItem = new ToolStripMenuItem();
-            overlapSizeToolStripMenuItem = new ToolStripMenuItem();
-            wIndowingFunctionToolStripMenuItem = new ToolStripMenuItem();
-            hannWindowToolStripMenuItem = new ToolStripMenuItem();
-            hammWindowToolStripMenuItem = new ToolStripMenuItem();
-            changeAudioToolStripMenuItem = new ToolStripMenuItem();
-            displaySettingsToolStripMenuItem = new ToolStripMenuItem();
-            colorMultiplierToolStripMenuItem = new ToolStripMenuItem();
-            displayBoudnToolStripMenuItem = new ToolStripMenuItem();
-            logToolStripMenuItem = new ToolStripMenuItem();
-            displayBoundToolStripMenuItem = new ToolStripMenuItem();
-            FileOpener = new OpenFileDialog();
-            Log = new RichTextBox();
-            Update = new Button();
-            RestoreDefaults = new Button();
-            richTextBox1 = new RichTextBox();
-            GenerateMusic = new Button();
+            FrequencyBox = new ComboBox();
+            TimeBox = new ComboBox();
+            label1 = new Label();
+            label2 = new Label();
+            label3 = new Label();
+            ScaleBox = new ComboBox();
+            button1 = new Button();
+            Play = new PictureBox();
+            Pause = new PictureBox();
+            Restart = new PictureBox();
             BackingPanel.SuspendLayout();
-            menuStrip1.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)Play).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)Pause).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)Restart).BeginInit();
             SuspendLayout();
             // 
             // Game1
@@ -64,191 +58,156 @@ namespace Visualizer
             Game1.Size = new Size(0, 0);
             Game1.TabIndex = 0;
             // 
-            // BackingPanel
-            // 
-            BackingPanel.AutoScroll = true;
-            BackingPanel.Controls.Add(game11);
-            BackingPanel.Location = new Point(12, 35);
-            BackingPanel.Name = "BackingPanel";
-            BackingPanel.Size = new Size(1260, 806);
-            BackingPanel.TabIndex = 1;
-            // 
-            // game11
-            // 
-            game11.Location = new Point(3, 3);
-            game11.MouseHoverUpdatesOnly = false;
-            game11.Name = "game11";
-            game11.Size = new Size(2048, 950);
-            game11.TabIndex = 0;
-            game11.Text = "game11";
-            // 
-            // menuStrip1
-            // 
-            menuStrip1.ImageScalingSize = new Size(20, 20);
-            menuStrip1.Items.AddRange(new ToolStripItem[] { sTFTControlsToolStripMenuItem, displaySettingsToolStripMenuItem });
-            menuStrip1.Location = new Point(0, 0);
-            menuStrip1.Name = "menuStrip1";
-            menuStrip1.Size = new Size(1782, 28);
-            menuStrip1.TabIndex = 2;
-            menuStrip1.Text = "Settings";
-            // 
-            // sTFTControlsToolStripMenuItem
-            // 
-            sTFTControlsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { windowSizeToolStripMenuItem, overlapSizeToolStripMenuItem, wIndowingFunctionToolStripMenuItem, changeAudioToolStripMenuItem });
-            sTFTControlsToolStripMenuItem.Name = "sTFTControlsToolStripMenuItem";
-            sTFTControlsToolStripMenuItem.Size = new Size(111, 24);
-            sTFTControlsToolStripMenuItem.Text = "STFT Settings";
-            // 
-            // windowSizeToolStripMenuItem
-            // 
-            windowSizeToolStripMenuItem.Name = "windowSizeToolStripMenuItem";
-            windowSizeToolStripMenuItem.Size = new Size(228, 26);
-            windowSizeToolStripMenuItem.Text = "Window Size";
-            windowSizeToolStripMenuItem.Click += windowSizeToolStripMenuItem_Click;
-            // 
-            // overlapSizeToolStripMenuItem
-            // 
-            overlapSizeToolStripMenuItem.Name = "overlapSizeToolStripMenuItem";
-            overlapSizeToolStripMenuItem.Size = new Size(228, 26);
-            overlapSizeToolStripMenuItem.Text = "Overlap Size";
-            overlapSizeToolStripMenuItem.Click += overlapSizeToolStripMenuItem_Click;
-            // 
-            // wIndowingFunctionToolStripMenuItem
-            // 
-            wIndowingFunctionToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { hannWindowToolStripMenuItem, hammWindowToolStripMenuItem });
-            wIndowingFunctionToolStripMenuItem.Name = "wIndowingFunctionToolStripMenuItem";
-            wIndowingFunctionToolStripMenuItem.Size = new Size(228, 26);
-            wIndowingFunctionToolStripMenuItem.Text = "Windowing Function";
-            // 
-            // hannWindowToolStripMenuItem
-            // 
-            hannWindowToolStripMenuItem.Name = "hannWindowToolStripMenuItem";
-            hannWindowToolStripMenuItem.Size = new Size(192, 26);
-            hannWindowToolStripMenuItem.Text = "HannWindow";
-            hannWindowToolStripMenuItem.Click += hannWindowToolStripMenuItem_Click;
-            // 
-            // hammWindowToolStripMenuItem
-            // 
-            hammWindowToolStripMenuItem.Name = "hammWindowToolStripMenuItem";
-            hammWindowToolStripMenuItem.Size = new Size(192, 26);
-            hammWindowToolStripMenuItem.Text = "HammWindow";
-            hammWindowToolStripMenuItem.Click += hammWindowToolStripMenuItem_Click;
-            // 
-            // changeAudioToolStripMenuItem
-            // 
-            changeAudioToolStripMenuItem.Name = "changeAudioToolStripMenuItem";
-            changeAudioToolStripMenuItem.Size = new Size(228, 26);
-            changeAudioToolStripMenuItem.Text = "Change Audio";
-            changeAudioToolStripMenuItem.Click += changeAudioToolStripMenuItem_Click;
-            // 
-            // displaySettingsToolStripMenuItem
-            // 
-            displaySettingsToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { colorMultiplierToolStripMenuItem, displayBoudnToolStripMenuItem, logToolStripMenuItem, displayBoundToolStripMenuItem });
-            displaySettingsToolStripMenuItem.Name = "displaySettingsToolStripMenuItem";
-            displaySettingsToolStripMenuItem.Size = new Size(129, 24);
-            displaySettingsToolStripMenuItem.Text = "Display Settings";
-            // 
-            // colorMultiplierToolStripMenuItem
-            // 
-            colorMultiplierToolStripMenuItem.Name = "colorMultiplierToolStripMenuItem";
-            colorMultiplierToolStripMenuItem.Size = new Size(196, 26);
-            colorMultiplierToolStripMenuItem.Text = "Color Multiplier";
-            colorMultiplierToolStripMenuItem.Click += colorMultiplierToolStripMenuItem_Click;
-            // 
-            // displayBoudnToolStripMenuItem
-            // 
-            displayBoudnToolStripMenuItem.Name = "displayBoudnToolStripMenuItem";
-            displayBoudnToolStripMenuItem.Size = new Size(196, 26);
-            displayBoudnToolStripMenuItem.Text = "Color Bound";
-            displayBoudnToolStripMenuItem.Click += displayBoudnToolStripMenuItem_Click;
-            // 
-            // logToolStripMenuItem
-            // 
-            logToolStripMenuItem.Name = "logToolStripMenuItem";
-            logToolStripMenuItem.Size = new Size(196, 26);
-            logToolStripMenuItem.Text = "Log Scaling";
-            logToolStripMenuItem.Click += logToolStripMenuItem_Click;
-            // 
-            // displayBoundToolStripMenuItem
-            // 
-            displayBoundToolStripMenuItem.Name = "displayBoundToolStripMenuItem";
-            displayBoundToolStripMenuItem.Size = new Size(196, 26);
-            displayBoundToolStripMenuItem.Text = "Display Bound";
-            displayBoundToolStripMenuItem.Click += displayBoundToolStripMenuItem_Click;
-            // 
             // FileOpener
             // 
             FileOpener.FileName = "openFileDialog1";
             // 
-            // Log
+            // BackingPanel
             // 
-            Log.BackColor = SystemColors.InactiveCaptionText;
-            Log.ForeColor = Color.FloralWhite;
-            Log.Location = new Point(1286, 218);
-            Log.Name = "Log";
-            Log.ReadOnly = true;
-            Log.Size = new Size(484, 460);
-            Log.TabIndex = 3;
-            Log.Text = "";
+            BackingPanel.AutoScroll = true;
+            BackingPanel.Controls.Add(game11);
+            BackingPanel.Location = new Point(70, 12);
+            BackingPanel.Name = "BackingPanel";
+            BackingPanel.Size = new Size(800, 450);
+            BackingPanel.TabIndex = 1;
             // 
-            // Update
+            // game11
             // 
-            Update.Location = new Point(1301, 699);
-            Update.Name = "Update";
-            Update.Size = new Size(227, 52);
-            Update.TabIndex = 4;
-            Update.Text = "Update";
-            Update.UseVisualStyleBackColor = true;
-            Update.Click += Update_Click;
+            game11.Location = new Point(0, 0);
+            game11.MouseHoverUpdatesOnly = false;
+            game11.Name = "game11";
+            game11.Size = new Size(800, 450);
+            game11.TabIndex = 2;
+            game11.Text = "game11";
             // 
-            // RestoreDefaults
+            // FrequencyBox
             // 
-            RestoreDefaults.Location = new Point(1403, 776);
-            RestoreDefaults.Name = "RestoreDefaults";
-            RestoreDefaults.Size = new Size(262, 54);
-            RestoreDefaults.TabIndex = 5;
-            RestoreDefaults.Text = "Restore Defaults";
-            RestoreDefaults.UseVisualStyleBackColor = true;
-            RestoreDefaults.Click += RestoreDefaults_Click;
+            FrequencyBox.BackColor = SystemColors.InactiveCaption;
+            FrequencyBox.FormattingEnabled = true;
+            FrequencyBox.Items.AddRange(new object[] { "1 khz", "5 khz", "10 khz", "25 khz" });
+            FrequencyBox.Location = new Point(37, 517);
+            FrequencyBox.Name = "FrequencyBox";
+            FrequencyBox.Size = new Size(151, 28);
+            FrequencyBox.TabIndex = 2;
+            FrequencyBox.SelectedIndexChanged += FrequencyBox_SelectedIndexChanged;
             // 
-            // richTextBox1
+            // TimeBox
             // 
-            richTextBox1.Location = new Point(1301, 52);
-            richTextBox1.Name = "richTextBox1";
-            richTextBox1.Size = new Size(448, 130);
-            richTextBox1.TabIndex = 6;
-            richTextBox1.Text = resources.GetString("richTextBox1.Text");
+            TimeBox.BackColor = SystemColors.InactiveCaption;
+            TimeBox.FormattingEnabled = true;
+            TimeBox.Items.AddRange(new object[] { "5 sec", "10 sec", "20 sec" });
+            TimeBox.Location = new Point(225, 517);
+            TimeBox.Name = "TimeBox";
+            TimeBox.Size = new Size(151, 28);
+            TimeBox.TabIndex = 3;
+            TimeBox.SelectedIndexChanged += TimeBox_SelectedIndexChanged;
             // 
-            // GenerateMusic
+            // label1
             // 
-            GenerateMusic.Location = new Point(1543, 699);
-            GenerateMusic.Name = "GenerateMusic";
-            GenerateMusic.Size = new Size(227, 52);
-            GenerateMusic.TabIndex = 7;
-            GenerateMusic.Text = "Generate Music";
-            GenerateMusic.UseVisualStyleBackColor = true;
-            GenerateMusic.Click += GenerateMusic_Click;
+            label1.AutoSize = true;
+            label1.BackColor = SystemColors.InactiveCaption;
+            label1.Location = new Point(78, 487);
+            label1.Name = "label1";
+            label1.Size = new Size(76, 20);
+            label1.TabIndex = 4;
+            label1.Text = "Frequency";
+            // 
+            // label2
+            // 
+            label2.AutoSize = true;
+            label2.BackColor = SystemColors.InactiveCaption;
+            label2.Location = new Point(282, 486);
+            label2.Name = "label2";
+            label2.Size = new Size(42, 20);
+            label2.TabIndex = 5;
+            label2.Text = "Time";
+            // 
+            // label3
+            // 
+            label3.AutoSize = true;
+            label3.BackColor = SystemColors.InactiveCaption;
+            label3.Location = new Point(475, 487);
+            label3.Name = "label3";
+            label3.Size = new Size(44, 20);
+            label3.TabIndex = 6;
+            label3.Text = "Scale";
+            // 
+            // ScaleBox
+            // 
+            ScaleBox.BackColor = SystemColors.InactiveCaption;
+            ScaleBox.FormattingEnabled = true;
+            ScaleBox.Items.AddRange(new object[] { "Logarithmic", "Linear" });
+            ScaleBox.Location = new Point(422, 517);
+            ScaleBox.Name = "ScaleBox";
+            ScaleBox.Size = new Size(151, 28);
+            ScaleBox.TabIndex = 7;
+            ScaleBox.SelectedIndexChanged += ScaleBox_SelectedIndexChanged;
+            // 
+            // button1
+            // 
+            button1.BackColor = SystemColors.InactiveCaption;
+            button1.Location = new Point(641, 478);
+            button1.Name = "button1";
+            button1.Size = new Size(186, 29);
+            button1.TabIndex = 8;
+            button1.Text = "Choose File";
+            button1.UseVisualStyleBackColor = false;
+            // 
+            // Play
+            // 
+            Play.Image = (Image)resources.GetObject("Play.Image");
+            Play.Location = new Point(613, 513);
+            Play.Name = "Play";
+            Play.Size = new Size(50, 50);
+            Play.TabIndex = 9;
+            Play.TabStop = false;
+            Play.Click += Play_Click;
+            // 
+            // Pause
+            // 
+            Pause.Image = (Image)resources.GetObject("Pause.Image");
+            Pause.Location = new Point(707, 513);
+            Pause.Name = "Pause";
+            Pause.Size = new Size(50, 50);
+            Pause.TabIndex = 10;
+            Pause.TabStop = false;
+            Pause.Click += Pause_Click;
+            // 
+            // Restart
+            // 
+            Restart.Image = (Image)resources.GetObject("Restart.Image");
+            Restart.Location = new Point(802, 513);
+            Restart.Name = "Restart";
+            Restart.Size = new Size(50, 50);
+            Restart.TabIndex = 11;
+            Restart.TabStop = false;
+            Restart.Click += Restart_Click;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             AutoScroll = true;
-            BackColor = SystemColors.ControlDark;
-            ClientSize = new Size(1782, 853);
-            Controls.Add(GenerateMusic);
-            Controls.Add(richTextBox1);
-            Controls.Add(RestoreDefaults);
-            Controls.Add(Update);
-            Controls.Add(Log);
+            BackColor = Color.Lavender;
+            ClientSize = new Size(882, 578);
+            Controls.Add(Restart);
+            Controls.Add(Pause);
+            Controls.Add(Play);
+            Controls.Add(button1);
+            Controls.Add(ScaleBox);
+            Controls.Add(label3);
+            Controls.Add(label2);
+            Controls.Add(label1);
+            Controls.Add(TimeBox);
+            Controls.Add(FrequencyBox);
             Controls.Add(BackingPanel);
-            Controls.Add(menuStrip1);
             Name = "Form1";
-            Text = "Form1";
+            Text = "c";
             Load += Form1_Load;
             BackingPanel.ResumeLayout(false);
-            menuStrip1.ResumeLayout(false);
-            menuStrip1.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)Play).EndInit();
+            ((System.ComponentModel.ISupportInitialize)Pause).EndInit();
+            ((System.ComponentModel.ISupportInitialize)Restart).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -256,26 +215,18 @@ namespace Visualizer
         #endregion
 
         private Game1 Game1;
-        private Panel BackingPanel;
-        private MenuStrip menuStrip1;
-        private ToolStripMenuItem sTFTControlsToolStripMenuItem;
-        private ToolStripMenuItem displaySettingsToolStripMenuItem;
-        private ToolStripMenuItem windowSizeToolStripMenuItem;
-        private ToolStripMenuItem overlapSizeToolStripMenuItem;
-        private ToolStripMenuItem wIndowingFunctionToolStripMenuItem;
-        private ToolStripMenuItem changeAudioToolStripMenuItem;
-        private ToolStripMenuItem hannWindowToolStripMenuItem;
-        private ToolStripMenuItem hammWindowToolStripMenuItem;
         private OpenFileDialog FileOpener;
-        private ToolStripMenuItem colorMultiplierToolStripMenuItem;
-        private ToolStripMenuItem displayBoudnToolStripMenuItem;
-        private ToolStripMenuItem logToolStripMenuItem;
-        private ToolStripMenuItem displayBoundToolStripMenuItem;
-        private RichTextBox Log;
-        private Button Update;
-        private Button RestoreDefaults;
+        private Panel BackingPanel;
         private Game1 game11;
-        private RichTextBox richTextBox1;
-        private Button GenerateMusic;
+        private ComboBox FrequencyBox;
+        private ComboBox TimeBox;
+        private Label label1;
+        private Label label2;
+        private Label label3;
+        private ComboBox ScaleBox;
+        private Button button1;
+        private PictureBox Play;
+        private PictureBox Pause;
+        private PictureBox Restart;
     }
 }
