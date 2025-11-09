@@ -40,7 +40,7 @@ namespace Visualizer
             label2 = new Label();
             label3 = new Label();
             ScaleBox = new ComboBox();
-            button1 = new Button();
+            ChooseFile = new Button();
             Play = new PictureBox();
             Pause = new PictureBox();
             Restart = new PictureBox();
@@ -61,6 +61,7 @@ namespace Visualizer
             // FileOpener
             // 
             FileOpener.FileName = "openFileDialog1";
+            FileOpener.FileOk += FileOpener_FileOk;
             // 
             // BackingPanel
             // 
@@ -76,7 +77,7 @@ namespace Visualizer
             game11.Location = new Point(0, 0);
             game11.MouseHoverUpdatesOnly = false;
             game11.Name = "game11";
-            game11.Size = new Size(800, 450);
+            game11.Size = new Size(800, 600);
             game11.TabIndex = 2;
             game11.Text = "game11";
             // 
@@ -143,15 +144,16 @@ namespace Visualizer
             ScaleBox.TabIndex = 7;
             ScaleBox.SelectedIndexChanged += ScaleBox_SelectedIndexChanged;
             // 
-            // button1
+            // ChooseFile
             // 
-            button1.BackColor = SystemColors.InactiveCaption;
-            button1.Location = new Point(641, 478);
-            button1.Name = "button1";
-            button1.Size = new Size(186, 29);
-            button1.TabIndex = 8;
-            button1.Text = "Choose File";
-            button1.UseVisualStyleBackColor = false;
+            ChooseFile.BackColor = SystemColors.InactiveCaption;
+            ChooseFile.Location = new Point(641, 478);
+            ChooseFile.Name = "ChooseFile";
+            ChooseFile.Size = new Size(186, 29);
+            ChooseFile.TabIndex = 8;
+            ChooseFile.Text = "Choose File";
+            ChooseFile.UseVisualStyleBackColor = false;
+            ChooseFile.Click += ChooseFile_pressed;
             // 
             // Play
             // 
@@ -193,7 +195,7 @@ namespace Visualizer
             Controls.Add(Restart);
             Controls.Add(Pause);
             Controls.Add(Play);
-            Controls.Add(button1);
+            Controls.Add(ChooseFile);
             Controls.Add(ScaleBox);
             Controls.Add(label3);
             Controls.Add(label2);
@@ -224,7 +226,7 @@ namespace Visualizer
         private Label label2;
         private Label label3;
         private ComboBox ScaleBox;
-        private Button button1;
+        private Button ChooseFile;
         private PictureBox Play;
         private PictureBox Pause;
         private PictureBox Restart;
