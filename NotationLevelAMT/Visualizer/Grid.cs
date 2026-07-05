@@ -21,7 +21,7 @@ namespace Visualizer
         public Dictionary<int, Texture2D> textures;
         public Dictionary<int, int> yPositions;
         public int XValue;
-        public Column Next;
+        public Column? Next;
         public Column(int x)
         {
             textures = new Dictionary<int, Texture2D>();
@@ -46,8 +46,8 @@ namespace Visualizer
     }
     internal class Grid
     {
-        public Column Head;
-        public Column Tail;
+        public Column? Head;
+        public Column? Tail;
         private int Length;
         private int MaxLength;
         private int StartPosition;

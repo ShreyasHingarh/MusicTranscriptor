@@ -28,7 +28,7 @@ namespace Visualizer
             FileOpener.Filter = "WAV files (*.wav)|*.wav";
             FileOpener.FilterIndex = 1;
             FileOpener.RestoreDirectory = true;
-            UpdateHandler += Game1.updateHandler;
+            UpdateHandler += game11.updateHandler;
 
             FrequencyBox.SelectedIndex = 0;
             TimeBox.SelectedIndex = 0;
@@ -53,15 +53,15 @@ namespace Visualizer
         private void FrequencyBox_SelectedIndexChanged(object sender, EventArgs e)
         {
             FrequencySize sizeChosen;
-            if(FrequencyBox.SelectedIndex == 0)
+            if (FrequencyBox.SelectedIndex == 0)
             {
                 sizeChosen = FrequencySize.One;
             }
-            else if(FrequencyBox.SelectedIndex == 1)
+            else if (FrequencyBox.SelectedIndex == 1)
             {
                 sizeChosen = FrequencySize.Five;
             }
-            else if(FrequencyBox.SelectedIndex == 2)
+            else if (FrequencyBox.SelectedIndex == 2)
             {
                 sizeChosen = FrequencySize.Ten;
             }
@@ -91,12 +91,19 @@ namespace Visualizer
         private void ChooseFile_pressed(object sender, EventArgs e)
         {
             FileOpener.ShowDialog();
-
         }
 
         private void FileOpener_FileOk(object sender, System.ComponentModel.CancelEventArgs e)
         {
             game11.updateHandler(FileOpener.FileName, EventArgs.Empty);
+        }
+
+        private void SheetMusic_Click(object sender, EventArgs e)
+        {
+            Game1.IsPaused = true;
+            Music music = new Music(Game1.stft);
+            music.ShowDialog();
+            Game1.IsPaused = false;
         }
     }
 } 

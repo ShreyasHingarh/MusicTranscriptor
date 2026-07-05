@@ -2,12 +2,16 @@
 using MathNet.Numerics.IntegralTransforms;
 
 using Microsoft.VisualBasic;
+using Microsoft.VisualBasic.ApplicationServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 
 using System.Collections.Concurrent;
 using System.Drawing;
+using System.Text.Json.Serialization;
+
+using Newtonsoft.Json;
 
 using Color = Microsoft.Xna.Framework.Color;
 using Complex = System.Numerics.Complex;
@@ -20,6 +24,7 @@ namespace Visualizer
     {        
         public bool hasBeenSetUp = false;
 
+        public List<double[]> fullData = new List<double[]>();
         private ConcurrentQueue<double[]> magnitudeQueue = new ConcurrentQueue<double[]>();
         public double Multiplier;
         public int maxFrequencyBin = 0;
@@ -45,10 +50,10 @@ namespace Visualizer
 
         private Dictionary<int, int> conversion = new Dictionary<int, int>
         {
-            {1000,  15},
-            {5000,  5},
-            {10000, 3},
-            {25000,  2}
+            {1000,  4},
+            {5000,  2},
+            {10000, 1},
+            {25000,  1}
         };
                                               
         public STFT(Data data, GraphicsDevice device, int maxLength, int startPosX)
@@ -134,6 +139,7 @@ namespace Visualizer
             }
             else
             {
+                File.WriteAllText("C:\\Users\\shrey\\OneDrive\\Documents\\Projects\\GitHub\\Github\\Passion\\NotationLevelAMT\\Visualizer\\temp.json", JsonConvert.SerializeObject(fullData));
                 dynamicSound.Stop();
             }
         }
@@ -186,7 +192,7 @@ namespace Visualizer
             sampleRate = reader.ReadInt32();
             // Optionally clear visualization state
             magnitudeQueue.Clear();
-
+            fullData = new List<double[]>();
             spectrogramTexture.SetData(clearData);
             currentColumnIndex = 0;
         }
@@ -236,7 +242,7 @@ namespace Visualizer
             {
                 currentMax = currentMax * 0.95;
             }
-
+            fullData.Add(newMagnitudeData);
             processOneColumn(newMagnitudeData, bin, DisplayBound, min, columnMax);
             currentColumnIndex++;
             if (currentColumnIndex >= spectrogramWidth)
@@ -284,14 +290,39 @@ namespace Visualizer
         }
         private Color ChooseColor(double normalizedValue)
         {
-            float otherVal = (float)(Math.Pow(normalizedValue, 2.5) * 255);
-            float t = Math.Clamp(otherVal / 255f, 0f, 1f);
+            // *** Use your original power curve (or similar) ***
+            // This is CRITICAL for high-contrast images.
+            // It makes quiet sounds dark and loud sounds bright.
+            // Your original '2.5' is a good start.
+            float t = (float)(Math.Pow(normalizedValue, 3.5));
+            t = Math.Clamp(t, 0f, 1f);
 
-            // Dark blue: (20, 0, 60)
-            // Pink:      (255, 105, 180)
-            int r = (int)(20 + t * (255 - 20));
-            int g = (int)(0 + t * (105 - 0));
-            int b = (int)(60 + t * (180 - 60));
+            // Define key colors from the example image:
+            // Dark purple -> Red -> Yellow
+
+            int r, g, b;
+
+            if (t < 0.7f) // Transition from dark purple to red
+            {
+                // Interpolate between a dark purple (30, 0, 60) and a deep red (200, 0, 0)
+                float localT = t / 0.5f; // Normalize t to range [0, 1] for this segment
+                r = (int)(30 + localT * (200 - 30));
+                g = 0;
+                b = (int)(60 + localT * (0 - 60));
+            }
+            else // Transition from red to yellow
+            {
+                // Interpolate between a deep red (200, 0, 0) and bright yellow (255, 255, 0)
+                float localT = (t - 0.5f) / 0.5f; // Normalize t to range [0, 1] for this segment
+                r = (int)(200 + localT * (255 - 200));
+                g = (int)(0 + localT * (255 - 0));
+                b = 0;
+            }
+
+            // Ensure color components are within valid range [0, 255]
+            r = Math.Clamp(r, 0, 255);
+            g = Math.Clamp(g, 0, 255);
+            b = Math.Clamp(b, 0, 255);
 
             return new Color(r, g, b);
         }
@@ -302,13 +333,13 @@ namespace Visualizer
             //spritebatch.DrawString(font, "Frequency", FrequencyPos, Color.White,-(float)Math.PI/2, Microsoft.Xna.Framework.Vector2.Zero, 1, SpriteEffects.None, 0);
             spritebatch.Draw(
                 spectrogramTexture,
-                new Vector2(50, 50), 
+                new Vector2(50, 25), 
                 new Rectangle(currentColumnIndex, 0, spectrogramWidth - currentColumnIndex, spectrogramHeight),
                 Color.White
             );
             spritebatch.Draw(
                 spectrogramTexture,
-                new Vector2(50 + spectrogramWidth - currentColumnIndex, 50),
+                new Vector2(50 + spectrogramWidth - currentColumnIndex, 25),
                 new Rectangle(0, 0, currentColumnIndex, spectrogramHeight),
                 Color.White
             );

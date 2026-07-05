@@ -29,6 +29,7 @@ namespace Visualizer
     internal class Game1 : MonoGameControl
     {
         public static STFT stft;
+        public static bool IsPaused = false;
         private SpriteFont font;
         static EventHandler updateInside;
 
@@ -36,11 +37,10 @@ namespace Visualizer
         public static int startPos = 750;
 
         public static EventHandler FileHandler;
-        static Data Default = new Data(4096, 3800, STFT.HannWindow, "..\\MaryHadALamb.wav", 1.25,FrequencySize.One, 5, false);
+        static Data Default = new Data(4096, 3800, STFT.HannWindow, "..\\scale.wav", 1.25,FrequencySize.One, 5, false);
         static GraphicsDevice GraphicsDevice;
         public Game1()
         {
-
         }
         protected override void Initialize()
         {
@@ -52,6 +52,7 @@ namespace Visualizer
        
         protected override void Update(GameTime gameTime)
         {
+            if (IsPaused) return;
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed 
                 || Keyboard.GetState().IsKeyDown(Keys.Escape)) Application.Exit();
 
@@ -59,9 +60,12 @@ namespace Visualizer
             {
                 stft.UpdateVisualization();
             }
+            
+
         }
         protected override void Draw()
         {
+            if (IsPaused) return;
             Editor.spriteBatch.Begin();
             if(stft.IsAudioPlaying() || stft.IsAudioPaused())
             {

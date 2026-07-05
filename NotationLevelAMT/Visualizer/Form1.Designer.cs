@@ -30,7 +30,6 @@ namespace Visualizer
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
-            Game1 = new Game1();
             FileOpener = new OpenFileDialog();
             BackingPanel = new Panel();
             game11 = new Game1();
@@ -44,19 +43,12 @@ namespace Visualizer
             Play = new PictureBox();
             Pause = new PictureBox();
             Restart = new PictureBox();
+            SheetMusic = new Button();
             BackingPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)Play).BeginInit();
             ((System.ComponentModel.ISupportInitialize)Pause).BeginInit();
             ((System.ComponentModel.ISupportInitialize)Restart).BeginInit();
             SuspendLayout();
-            // 
-            // Game1
-            // 
-            Game1.Location = new Point(0, 0);
-            Game1.MouseHoverUpdatesOnly = false;
-            Game1.Name = "Game1";
-            Game1.Size = new Size(0, 0);
-            Game1.TabIndex = 0;
             // 
             // FileOpener
             // 
@@ -77,7 +69,7 @@ namespace Visualizer
             game11.Location = new Point(0, 0);
             game11.MouseHoverUpdatesOnly = false;
             game11.Name = "game11";
-            game11.Size = new Size(800, 600);
+            game11.Size = new Size(800, 450);
             game11.TabIndex = 2;
             game11.Text = "game11";
             // 
@@ -147,9 +139,9 @@ namespace Visualizer
             // ChooseFile
             // 
             ChooseFile.BackColor = SystemColors.InactiveCaption;
-            ChooseFile.Location = new Point(641, 478);
+            ChooseFile.Location = new Point(629, 478);
             ChooseFile.Name = "ChooseFile";
-            ChooseFile.Size = new Size(186, 29);
+            ChooseFile.Size = new Size(95, 29);
             ChooseFile.TabIndex = 8;
             ChooseFile.Text = "Choose File";
             ChooseFile.UseVisualStyleBackColor = false;
@@ -185,6 +177,17 @@ namespace Visualizer
             Restart.TabStop = false;
             Restart.Click += Restart_Click;
             // 
+            // SheetMusic
+            // 
+            SheetMusic.BackColor = SystemColors.InactiveCaption;
+            SheetMusic.Location = new Point(735, 478);
+            SheetMusic.Name = "SheetMusic";
+            SheetMusic.Size = new Size(107, 29);
+            SheetMusic.TabIndex = 12;
+            SheetMusic.Text = "Sheet Music";
+            SheetMusic.UseVisualStyleBackColor = false;
+            SheetMusic.Click += SheetMusic_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -192,6 +195,7 @@ namespace Visualizer
             AutoScroll = true;
             BackColor = Color.Lavender;
             ClientSize = new Size(882, 578);
+            Controls.Add(SheetMusic);
             Controls.Add(Restart);
             Controls.Add(Pause);
             Controls.Add(Play);
@@ -216,7 +220,6 @@ namespace Visualizer
 
         #endregion
 
-        private Game1 Game1;
         private OpenFileDialog FileOpener;
         private Panel BackingPanel;
         private Game1 game11;
@@ -230,5 +233,6 @@ namespace Visualizer
         private PictureBox Play;
         private PictureBox Pause;
         private PictureBox Restart;
+        private Button SheetMusic;
     }
 }

@@ -1,4 +1,7 @@
-﻿namespace Visualizer
+﻿using MonoGame.Forms.NET.Controls;
+
+using ScottPlot;
+namespace Visualizer
 {
     partial class Music
     {
@@ -28,12 +31,38 @@
         /// </summary>
         private void InitializeComponent()
         {
-            this.components = new System.ComponentModel.Container();
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Text = "Music";
+            components = new System.ComponentModel.Container();
+            updateTimer = new System.Windows.Forms.Timer(components);
+            FrequencyPlot = new ScottPlot.WinForms.FormsPlot();
+            SuspendLayout();
+            // 
+            // updateTimer
+            // 
+            updateTimer.Interval = 20;
+            // 
+            // Plot
+            // 
+            FrequencyPlot.DisplayScale = 1.25F;
+            FrequencyPlot.Location = new Point(12, 12);
+            FrequencyPlot.Name = "FrequencyPlot";
+            FrequencyPlot.Size = new Size(963, 685);
+            FrequencyPlot.TabIndex = 0;
+            // 
+            // Music
+            // 
+            AutoScaleDimensions = new SizeF(8F, 20F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(982, 703);
+            Controls.Add(FrequencyPlot);
+            Name = "Music";
+            Text = "Music";
+            Load += Music_Load;
+            ResumeLayout(false);
         }
 
         #endregion
+
+        private System.Windows.Forms.Timer updateTimer;
+        private ScottPlot.WinForms.FormsPlot FrequencyPlot;
     }
 }
