@@ -37,7 +37,7 @@ namespace Visualizer
         public static int startPos = 750;
 
         public static EventHandler FileHandler;
-        static Data Default = new Data(4096, 3800, STFT.HannWindow, "..\\scale.wav", 1.25,FrequencySize.One, 5, false);
+        static Data Default = new Data(4096, 3800, STFT.HannWindow, "scale.wav", 1.25,FrequencySize.One, 5, false);
         static GraphicsDevice GraphicsDevice;
         public Game1()
         {
@@ -60,22 +60,14 @@ namespace Visualizer
             {
                 stft.UpdateVisualization();
             }
-            
-
+           
         }
         protected override void Draw()
         {
             if (IsPaused) return;
             Editor.spriteBatch.Begin();
-            if(stft.IsAudioPlaying() || stft.IsAudioPaused())
-            {
-                Editor.GraphicsDevice.Clear(Color.Black);
-                stft.DrawSpectrogram(Editor.spriteBatch, font);
-            }
-            else
-            {
-                Editor.spriteBatch.DrawString(font, "Loading", new Vector2(50, 50), Color.Black);
-            }
+            Editor.GraphicsDevice.Clear(Color.Black);
+            stft.DrawSpectrogram(Editor.spriteBatch, font);
             Editor.spriteBatch.End();
         }
         static void Listener(object? obj, EventArgs args)
@@ -133,6 +125,7 @@ namespace Visualizer
                 GC.Collect();
             }
         }
+        
         public void updateHandler(object? obj, EventArgs args)
         {
             updateInside?.Invoke(obj, args);

@@ -61,13 +61,9 @@ namespace Visualizer
             {
                 sizeChosen = FrequencySize.Five;
             }
-            else if (FrequencyBox.SelectedIndex == 2)
+            else 
             {
                 sizeChosen = FrequencySize.Ten;
-            }
-            else
-            {
-                sizeChosen = FrequencySize.TwentyFive;
             }
             game11.updateHandler(sizeChosen, e);
             Game1.stft.Restart();
@@ -83,7 +79,7 @@ namespace Visualizer
 
         private void ScaleBox_SelectedIndexChanged(object sender, EventArgs e)
         {
-            game11.updateHandler(ScaleBox.SelectedIndex == 2 ? true : false, e);
+            game11.updateHandler(ScaleBox.SelectedIndex == 0, e);
             Game1.stft.Restart();
             Game1.stft.PauseAudio();
         }
@@ -101,7 +97,7 @@ namespace Visualizer
         private void SheetMusic_Click(object sender, EventArgs e)
         {
             Game1.IsPaused = true;
-            Music music = new Music(Game1.stft);
+            Music music = new Music(Game1.stft.currentData.FilePath);
             music.ShowDialog();
             Game1.IsPaused = false;
         }

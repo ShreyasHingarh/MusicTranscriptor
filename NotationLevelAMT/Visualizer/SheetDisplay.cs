@@ -24,7 +24,7 @@ namespace Visualizer
     internal class SheetDisplay : MonoGameControl
     {
         private GraphicsDeviceManager graphics;
-        public SheetMusic music;
+        public SheetMusic? music;
 
         Texture2D pixel;
         public SheetDisplay()
@@ -49,7 +49,8 @@ namespace Visualizer
 
             Editor.spriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
-            music.Display(Editor.spriteBatch, new Vector2(Editor.GraphicsDevice.Viewport.Width, Editor.GraphicsDevice.Viewport.Height),
+            var sheet = music ?? SheetMusic.CreateEmpty("No transcription");
+            sheet.Display(Editor.spriteBatch, new Vector2(Editor.GraphicsDevice.Viewport.Width, Editor.GraphicsDevice.Viewport.Height),
                 pixel /*, noteHeadTex */);
 
             Editor.spriteBatch.End();

@@ -2,7 +2,7 @@
 
 namespace Visualizer
 {
-    public class Data
+    public sealed class Data
     {
         public int windowSize;
         public int overlapSize;

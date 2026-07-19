@@ -189,6 +189,15 @@ namespace Visualizer
 
         public Bar this[int barIndex] => _bars[barIndex];
 
+        public static SheetMusic CreateEmpty(string title = "")
+        {
+            var music = new SheetMusic();
+            music.Descriptor.Title = title;
+            music.Descriptor.TimeSignature = new TimeSignature(4, 4);
+            music.AddBar();
+            return music;
+        }
+
         public IEnumerator<Bar> GetEnumerator() => _bars.GetEnumerator();
         IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
@@ -253,12 +262,12 @@ namespace Visualizer
 
             // --- Layout constants (tweak freely) ---
             float margin = 40f;
-            float staffTop = 120f;
             float staffLineGap = 12f;          // distance between staff lines
             float noteHeadW = staffLineGap * 1.2f;
             float noteHeadH = staffLineGap * 0.9f;
             float barLineThickness = 2f;
             float staffLineThickness = 2f;
+            float staffTop = CalculateStaffTop(screenSize.Y, 120f, staffLineGap, noteHeadH);
 
             // "One system" bounds
             float leftX = margin;
@@ -274,6 +283,9 @@ namespace Visualizer
             for (int i = 0; i < 5; i++)
                 DrawRect(spriteBatch, tex.Pixel, new Rectangle((int)leftX, (int)staffLinesY[i], (int)staffWidth, (int)staffLineThickness), Color.Black);
 
+            DrawSimpleClef(spriteBatch, tex.Pixel, leftX + 14f, staffLinesY, staffLineGap, staffLineThickness);
+            DrawTimeSignature(spriteBatch, tex.Pixel, leftX + 56f, staffLinesY, staffLineGap, staffLineThickness);
+
             // Compute total beats in score to scale horizontally
             double totalBeats = 0;
             for (int i = 0; i < Bars.Count; i++)
@@ -282,7 +294,7 @@ namespace Visualizer
             if (totalBeats <= 0) return;
 
             // We'll leave some space inside for clef/time sig later
-            float innerLeftX = leftX + 40f;
+            float innerLeftX = leftX + 86f;
             float innerRightX = rightX - 10f;
             float innerWidth = Math.Max(1, innerRightX - innerLeftX);
 
@@ -344,6 +356,53 @@ namespace Visualizer
         private static void DrawRect(SpriteBatch sb, Texture2D pixel, Rectangle rect, Color color)
             => sb.Draw(pixel, rect, color);
 
+        private float CalculateStaffTop(float viewportHeight, float baseStaffTop, float staffGap, float noteHeadH)
+        {
+            const float topPadding = 48f;
+
+            float[] probeStaffLinesY = new float[5];
+            for (int i = 0; i < 5; i++)
+                probeStaffLinesY[i] = baseStaffTop + i * staffGap;
+
+            float highestDrawnY = probeStaffLinesY[0];
+
+            foreach (var bar in Bars)
+            {
+                foreach (var voice in bar.Voices)
+                {
+                    foreach (var note in voice.Notes)
+                    {
+                        float y = FrequencyHzToStaffY(note.FrequencyHz, probeStaffLinesY, staffGap);
+                        bool stemUp = y > probeStaffLinesY[2];
+                        float topY = y - noteHeadH / 2f;
+
+                        if (note.DurationBeats < 4.0 && stemUp)
+                        {
+                            topY -= staffGap * 3.5f;
+                        }
+
+                        if (y < probeStaffLinesY[0])
+                        {
+                            topY -= staffGap;
+                        }
+
+                        highestDrawnY = Math.Min(highestDrawnY, topY);
+                    }
+                }
+            }
+
+            float shiftedStaffTop = baseStaffTop + Math.Max(0f, topPadding - highestDrawnY);
+            float staffBottom = shiftedStaffTop + staffGap * 4f;
+            float bottomPadding = Math.Min(80f, Math.Max(24f, viewportHeight * 0.12f));
+
+            if (staffBottom > viewportHeight - bottomPadding)
+            {
+                return Math.Max(topPadding, viewportHeight - bottomPadding - staffGap * 4f);
+            }
+
+            return shiftedStaffTop;
+        }
+
         private static void DrawNoteHead(SpriteBatch sb, SheetTextures tex, float x, float y, float w, float h)
         {
             // center notehead at (x,y)
@@ -358,6 +417,29 @@ namespace Visualizer
                 // fallback: simple filled oval-ish rectangle
                 sb.Draw(tex.Pixel, rect, Color.Black);
             }
+        }
+
+        private static void DrawSimpleClef(SpriteBatch sb, Texture2D pixel, float x, float[] staffLinesY, float staffGap, float thickness)
+        {
+            var top = staffLinesY[0] - staffGap * 0.5f;
+            var height = staffGap * 5f;
+            DrawRect(sb, pixel, new Rectangle((int)x, (int)top, (int)(thickness * 2), (int)height), Color.Black);
+            DrawRect(sb, pixel, new Rectangle((int)(x - staffGap * 0.3f), (int)staffLinesY[1], (int)(staffGap * 0.9f), (int)thickness), Color.Black);
+            DrawRect(sb, pixel, new Rectangle((int)(x - staffGap * 0.3f), (int)staffLinesY[3], (int)(staffGap * 0.9f), (int)thickness), Color.Black);
+        }
+
+        private static void DrawTimeSignature(SpriteBatch sb, Texture2D pixel, float x, float[] staffLinesY, float staffGap, float thickness)
+        {
+            DrawBlockDigitFour(sb, pixel, x, staffLinesY[0] + staffGap * 0.25f, staffGap, thickness);
+            DrawBlockDigitFour(sb, pixel, x, staffLinesY[2] + staffGap * 0.25f, staffGap, thickness);
+        }
+
+        private static void DrawBlockDigitFour(SpriteBatch sb, Texture2D pixel, float x, float y, float size, float thickness)
+        {
+            var t = Math.Max(2, (int)thickness);
+            DrawRect(sb, pixel, new Rectangle((int)x, (int)y, t, (int)(size * 0.65f)), Color.Black);
+            DrawRect(sb, pixel, new Rectangle((int)(x + size * 0.55f), (int)y, t, (int)size), Color.Black);
+            DrawRect(sb, pixel, new Rectangle((int)x, (int)(y + size * 0.45f), (int)(size * 0.65f), t), Color.Black);
         }
 
         private static void DrawStem(SpriteBatch sb, Texture2D pixel, float x, float y, float noteW, float noteH, float staffGap, bool up)

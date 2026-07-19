@@ -33,27 +33,30 @@ namespace Visualizer
         {
             components = new System.ComponentModel.Container();
             updateTimer = new System.Windows.Forms.Timer(components);
-            FrequencyPlot = new ScottPlot.WinForms.FormsPlot();
+            SheetView = new SheetDisplay();
             SuspendLayout();
             // 
             // updateTimer
             // 
             updateTimer.Interval = 20;
             // 
-            // Plot
+            // SheetView
             // 
-            FrequencyPlot.DisplayScale = 1.25F;
-            FrequencyPlot.Location = new Point(12, 12);
-            FrequencyPlot.Name = "FrequencyPlot";
-            FrequencyPlot.Size = new Size(963, 685);
-            FrequencyPlot.TabIndex = 0;
+            SheetView.Dock = DockStyle.Fill;
+            SheetView.Location = new Point(0, 0);
+            SheetView.MouseHoverUpdatesOnly = false;
+            SheetView.Name = "SheetView";
+            SheetView.Size = new Size(982, 703);
+            SheetView.TabIndex = 0;
+            SheetView.Text = "SheetView";
             // 
             // Music
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(982, 703);
-            Controls.Add(FrequencyPlot);
+            Controls.Add(SheetView);
+            MinimumSize = new Size(982, 703);
             Name = "Music";
             Text = "Music";
             Load += Music_Load;
@@ -63,6 +66,6 @@ namespace Visualizer
         #endregion
 
         private System.Windows.Forms.Timer updateTimer;
-        private ScottPlot.WinForms.FormsPlot FrequencyPlot;
+        private SheetDisplay SheetView;
     }
 }
